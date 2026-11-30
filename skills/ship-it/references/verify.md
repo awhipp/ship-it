@@ -63,7 +63,7 @@ Audit the feature diff after every ticket closes. The fixed point is `git merge-
 2. Run the spec's `## Testing seams` and closed tickets' criteria; missing verification is a Blocker. On delta-audit runs, re-run only changed checks, prior failures, and criteria of tickets closed since the latest `## Review: Final` report (all closed tickets when none exists).
 3. Run [diff axes](#diff-axes), checking across tickets for every observable behaviour and Decision Register entry without dead code or inconsistent names. On delta-audit runs, also verify newly closed tickets, raising only uncleared prior findings, defects in the delta or those tickets, and cross-ticket regressions.
 4. Post `## Review: Final` on `<spec>` with `**Audited**:` spanning the full `<merge-base>..<head-sha>` range, adding `ship-it:reviewed` on `<spec>` when approved.
-5. On Blockers, create one fix ticket per Blocker, list in `Issues:`, and link via `gh issue edit <n> --parent <spec-id>` (ignore errors). Title: `[<slug>] Ticket: Fix <gist>`; labels: `ship-it:ticket,ship-it:validated`. Follow [ticket template](tickets.md#ticket-template): `## Slice goal` quotes the Blocker and cites `Spec §`; settled guidance enters criteria.
+5. On Blockers, create one fix ticket per Blocker and list in `Issues:`. Title: `[<slug>] Ticket: Fix <gist>`; labels: `ship-it:ticket,ship-it:validated`. Follow [ticket template](tickets.md#ticket-template): `## Slice goal` quotes the Blocker and cites `Spec §`; settled guidance enters criteria.
    Human approval at the fix-ticket halt satisfies Invariant-3 non-author validation for fix tickets carrying `ship-it:validated`.
 
 ### Diff axes

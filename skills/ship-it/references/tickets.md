@@ -91,7 +91,7 @@ Keep `## Acceptance criteria` self-contained, even where that repeats the spec. 
 
 Body text is the only relationship data the skill reads:
 
-- **Write on creation**: Write `Part of #<spec-id>` on the first line and list blockers under `## Blocked by`. Then optionally decorate with native links in a separate `gh issue edit` call (`--parent <spec-id>` and `--add-blocked-by <blocker-id>`), ignoring its errors. No step reads native links.
+- **Write on creation**: Write `Part of #<spec-id>` on the first line and list blockers under `## Blocked by`.
 - **Read on inspection**: A ticket's blockers are the `#<id>` entries under its `## Blocked by`, and its dependants are the open tickets whose `## Blocked by` names it. Its open direct dependency neighbors are its open blockers and dependants. Evaluate open tickets in ascending number order against the already-queried closed-ticket set, and stop at the first ticket whose blockers all have `state: "CLOSED"`.
 
 ## Remediation
