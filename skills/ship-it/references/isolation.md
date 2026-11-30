@@ -66,7 +66,7 @@ Pass only:
 - **Branch**: For every role except `decide` and `slice`.
 - **Fixed point**: Ticket's starting commit from `## Ship-it State`, for `review` only.
 - **Delta audit**: Copy [Delta-audit directive](#delta-audit-directive) verbatim when it applies; omit otherwise.
-- **Return block**: The [Return schema](#return-schema) block, copied verbatim.
+- **Return block**: The [Return schema](#return-schema) block, with `Verdict:` set to the role's [verdicts](#return-schema) (never the placeholder) and every other line copied verbatim.
 
 ## Delta-audit directive
 
@@ -86,12 +86,13 @@ Delta-audit directive:
 Every subagent returns exactly this block:
 
 ```text
-Verdict: done | approved | changes-requested | questions | failed
+Verdict: <the role's verdicts>
 Issues: #<n>, ...
 Questions: <numbered list, or None>
 Evidence: <link to the issue comment holding the full report, or None>
 ```
 
+Verdicts: `validate`, `review`, and `final-review` return `approved | changes-requested | questions | failed`. Every other role returns `done | questions | failed`.
 Actions posting no report return `Evidence: None`.
 The conductor reads only this block.
 
