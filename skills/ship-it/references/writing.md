@@ -13,7 +13,7 @@ Technical prose in `ship-it` must be clear, concise, and scannable. This standar
 ## Application Across Artifacts
 
 Apply these three rules across all `ship-it` documentation, maps, specs, tickets, validation reports, and reviews.
-Scope Rule 3 cross-referencing to `ship-it` GitHub artifacts, commit subjects (`(#<ticket>)`), and pull request descriptions, closing lists, and file annotations rather than durable source files.
+Scope Rule 3 cross-referencing to `ship-it` GitHub artifacts, commit subjects (`(#<ticket>)`), and pull request descriptions and closing lists rather than durable source files.
 Apply section-scoped precedence inside tickets:
 - **Ticket acceptance criteria**: Prioritize self-contained verification over cross-referencing under Rule 3 while preserving controlled vocabulary under Rule 2.
 - **Slice goal and low-level design**: Prioritize cross-referencing under Rule 3 over restatement inside `## Slice goal` and for spec-owned contracts inside `## Low-level design`, while keeping slice-local `Design deltas` concrete.
@@ -39,7 +39,7 @@ A string match passes whenever the text exists, so it proves presence rather tha
 
 Omit `Spec § ...` citations, ticket identifiers, and `#<n>` issue references from product code, tests, code comments, docstrings, and repository documentation files.
 Follow local repository rules when `CONTRIBUTING.md`, style guides, or repository conventions explicitly require issue references in comments or tests.
-Exempt Git workflow records from this prohibition: commit subjects (`(#<ticket>)`), pull request descriptions, closing lists, and pull request `**Traces to**:` annotations retain required traceability.
+Exempt Git workflow records from this prohibition: commit subjects (`(#<ticket>)`), pull request descriptions, and closing lists retain required traceability.
 
 ## Shell conventions
 
