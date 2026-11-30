@@ -81,29 +81,11 @@ Fetch `<default-branch>` and `<branch>` from origin, check out `<branch>`, and r
    - **Closing references**: Main closing list: `Closes #<n>` (with title) for each `stateReason: COMPLETED` non-bug ticket, plus `Closes #<spec>` and distinct `Closes #<source>` (`## Source`). When `COMPLETED` `ship-it:bug` tickets exist, append `### Addendum Bugs` listing each as `- #<n> (<title>) - Closes #<n>`.
    - **Repository checklist**: Inspect target-repository guidance documents (such as instruction files, contributing guides, or pull request templates) for pull request checklist requirements and satisfy them dynamically against `origin/<default-branch>..HEAD` without hardcoding repository-specific metrics.
 
-2. Annotate every changed file with one file-level review comment, deleting each temp `<annotation-file>` after posting:
-
-   ```shell
-   gh pr diff <pr> --name-only
-   gh pr view <pr> --json headRefOid --jq .headRefOid
-   git merge-base origin/<default-branch> HEAD
-   git --no-pager log --format=%s <merge-base>..HEAD -- <file>
-   gh api "repos/{owner}/{repo}/pulls/<pr>/comments" -f commit_id=<head-sha> -f path=<file> -f subject_type=file -F body=@<annotation-file>
-   ```
-
-   Take ticket numbers from commit subjects. Annotation form:
-
-   ```markdown
-   **Change**: <what changed, one sentence>
-   **Why**: <rationale, one sentence>
-   **Traces to**: #<ticket>, Spec § <section heading>
-   ```
-
-3. Return `done` with `Evidence: None`. Never merge the pull request.
+2. Return `done` with `Evidence: None`. Never merge the pull request.
 
 ### Pull request sync
 
-Edit only the `OPEN` pull request body. Never match tickets from commit messages, post file-level comments, or merge:
+Edit only the `OPEN` pull request body. Never match tickets from commit messages or merge:
 
 1. Fetch `origin/<default-branch>` and `origin/<branch>`, and check out `<branch>`.
 2. Query `gh pr list --head "<branch>" --state open --json number,body,url`. When no `OPEN` pull request exists, return `failed` with `Evidence: None`.
