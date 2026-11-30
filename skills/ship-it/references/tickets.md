@@ -26,7 +26,7 @@ When a slice covers an enumerable source set, enumerate every member from the sp
 ### 3. Publish in dependency order
 
 Publish blockers first so dependants can cite their numbers.
-Create each issue with `gh issue create --title "[<slug>] Ticket: <gist>" --body-file <file> --label "ship-it:ticket"`, writing relationships per [Relationships](#relationships).
+Create each issue with `gh issue create --title "[<slug>] Ticket: <gist>" --body-file <file> --label "ship-it:ticket"`, linking per [Relationships](#relationships).
 
 When defaults were auto-resolved, post one comment on `<spec>` with this format:
 
@@ -59,8 +59,6 @@ Tickets own the low-level design. Cite `Spec § <section>` for every spec-owned 
 Write `Not applicable, because <reason>.` in any section without content.
 
 ```markdown
-Part of #<spec-id>
-
 ## Slice goal
 
 Name the vertical slice in one to two sentences and cite the `Spec § <section>` it implements.
@@ -78,21 +76,16 @@ Name the vertical slice in one to two sentences and cite the `Spec § <section>`
 ## Consolidation checklist
 
 - [ ] <member>
-
-## Blocked by
-
-- [ ] Blocked by #<blocker-id>
 ```
 
-Write `None (can start immediately).` under `## Blocked by` when no blockers exist.
 Keep `## Acceptance criteria` self-contained, even where that repeats the spec. Omit line numbers and literal code blocks, and name exact paths, modules, and symbols.
 
 ## Relationships
 
-Body text is the only relationship data the skill reads:
+Native GitHub links are the only relationship data:
 
-- **Write on creation**: Write `Part of #<spec-id>` on the first line and list blockers under `## Blocked by`.
-- **Read on inspection**: A ticket's blockers are the `#<id>` entries under its `## Blocked by`, and its dependants are the open tickets whose `## Blocked by` names it. Its open direct dependency neighbors are its open blockers and dependants. Evaluate open tickets in ascending number order against the already-queried closed-ticket set, and stop at the first ticket whose blockers all have `state: "CLOSED"`.
+- **Write on creation**: Run `gh issue create` with `--parent <spec-id>` and `--blocked-by <blocker-ids>` (comma-separated). Read back `gh issue view <n> --json parent,blockedBy`, and add each absent link with `gh issue edit <n> --parent <spec-id> --add-blocked-by <blocker-id>`. Never ignore a failed write.
+- **Read on inspection**: A ticket's blockers are its `blockedBy` numbers, and its dependants are the open tickets whose `blockedBy` names it. Its open direct dependency neighbors are its open blockers and dependants. Evaluate open tickets in ascending number order against the already-queried closed-ticket set, and stop at the first ticket whose blockers all have `state: "CLOSED"`.
 
 ## Remediation
 
@@ -113,13 +106,13 @@ When ticket-set validation applies `ship-it:changes-requested` to `<spec>`:
 
 The conductor runs this inside Row 9 before dispatching `validate` (`Target: ticket-set`), on every path into Row 9.
 
-1. **Read**: Run `gh issue list --search "[<slug>] in:title" --state open --limit 100 --json number,title,body,labels`, check truncation per [writing.md](writing.md#bounded-search-truncation). Re-read each issue the preceding action returned or edited with `gh issue view <n> --json number,title,body,labels,assignees,state,stateReason`.
+1. **Read**: Run `gh issue list --search "[<slug>] in:title" --state open --limit 100 --json number,title,body,labels,parent,blockedBy`, check truncation per [writing.md](writing.md#bounded-search-truncation). Re-read each issue the preceding action returned or edited with `gh issue view <n> --json number,title,body,labels,assignees,state,stateReason`.
 2. **Filter**: Keep only open issues whose title starts with `[<slug>]` or whose number the preceding action returned or edited. Exclude `ship-it:spec`, `ship-it:map`, decision-ticket labels (`ship-it:research`, `ship-it:prototype`, `ship-it:grilling`, `ship-it:task`), and `ship-it:bug` issues lacking `ship-it:ticket`.
 3. **Repair directly** (no subagent; temporary `--body-file` payloads, deleted immediately):
    - A missing or malformed `[<slug>] ` title prefix (`gh issue edit <n> --title ...`).
    - A missing `ship-it:ticket` label (`gh issue edit <n> --add-label "ship-it:ticket"`).
-   - A missing `Part of #<spec>` header.
-   - A non-canonical `## Blocked by` tasklist: normalize to `- [ ] Blocked by #<id>` or `None (can start immediately).`, stripping self-links and duplicates.
+   - A missing parent link (`gh issue edit <n> --parent <spec>`).
+   - A legacy ticket (body has `Part of #<spec>` or `## Blocked by` entries): add each as a native link, then delete those body lines. This is the only body-text relationship read.
 4. **Invalidate and halt**: Strip `ship-it:validated` from every ticket the gate edited and its open direct dependency neighbors (per [Relationships](#relationships)). Halt and ask the user when the open blocker graph holds a multi-ticket semantic cycle.
 
 ## Bug preparation
@@ -129,12 +122,10 @@ File bug issues as `[<slug>] <gist>` with `ship-it:bug`.
 
 1. **Investigate**: Read the bug issue, its parent spec, and its `## Answers`. Check out `<branch>` (or `origin/<default-branch>` when it does not exist) and locate the defect by targeted search. When an unwritten product fact blocks diagnosis, post the questions on the bug issue and return `questions` without adding `ship-it:ticket`.
 2. **Reproduce**: Find or verify a targeted test or CLI command that fails reliably before any fix. Discard temporary edits afterward.
-3. **Persist**: Write the body with the template below, run `gh issue edit <n> --body-file <file> --add-label "ship-it:ticket"`, and keep `ship-it:bug` as provenance.
+3. **Persist**: Write the body with the template below, run `gh issue edit <n> --body-file <file> --parent <spec-id> --add-label "ship-it:ticket"`, and keep `ship-it:bug` as provenance.
 4. **Return**: `done` with `Evidence: None`.
 
 ```markdown
-Part of #<spec-id>
-
 ## Root cause
 
 <mechanism>
@@ -146,8 +137,4 @@ Part of #<spec-id>
 ## Acceptance criteria
 
 - [ ] <Self-contained, single-sentence imperative check>
-
-## Blocked by
-
-None (can start immediately).
 ```
