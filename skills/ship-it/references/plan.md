@@ -40,7 +40,7 @@ The map is an issue titled `[<slug>] Map: <destination gist>` with the `ship-it:
 <Ruled-out work, with a brief rationale.>
 ```
 
-Each decision ticket is a child issue titled `[<slug>] <Type>: <question gist>` with its type label. Its body is `Part of #<map-id>`, `## Question` (one sentence), and `## Blocked by` (`- [ ] Blocked by #<blocker-id>` per blocker).
+Each decision ticket is a child issue titled `[<slug>] <Type>: <question gist>` with its type label. Its body is `## Question` (one sentence). Link it per [Relationships](tickets.md#relationships) with the map as parent.
 
 ## Ticket types
 
@@ -57,7 +57,7 @@ Make a ticket of every question with clear phrasing now, even when blocked. Park
 
 1. Grill the user, one question per turn, to settle the destination.
 2. Publish the map. From `ship-it #<n>`, run [source-issue adoption](#source-issue-adoption) with title `[<slug>] Map: <gist>`, label `ship-it:map`, and Notes bullet `- Adopted in place from source issue #<n> (<original-title>).`. Otherwise run `gh issue create --title "[<slug>] Map: <gist>" --body-file <file> --label "ship-it:map"`.
-3. Create a decision ticket for every question with clear phrasing. Continue into resolving.
+3. Create a decision ticket for every question with clear phrasing, blockers first. Continue into resolving.
 
 ### Resolving (map is open)
 

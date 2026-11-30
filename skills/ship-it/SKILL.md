@@ -40,7 +40,7 @@ A new feature (idea or source issue) runs `plan.md#intake` before routing.
 On each routing pass (skipping the pull request query until a spec names the branch), keep `[<slug>]`-prefixed issues:
 
 ```shell
-gh issue list --search "[<slug>] in:title" --state all --limit 100 --json number,title,labels,assignees,state,stateReason
+gh issue list --search "[<slug>] in:title" --state all --limit 100 --json number,title,labels,assignees,state,stateReason,blockedBy
 gh pr list --head "<branch>" --state all --json number,state,url
 ```
 
@@ -87,7 +87,7 @@ Load only the active row's files and named sections (resumes skip `#intake`). In
 
 - **Two-pass cap**: Rows 5–7, 9, 11 (Steps 3–4), and 12 apply `verify.md#two-pass-cap` before acting.
 
-**Frontier ticket**: Read blockers from each open ticket's `## Blocked by` (`tickets.md#relationships`). Apply the first matching step, then query again:
+**Frontier ticket**: Read blockers from each open ticket's `blockedBy` (`tickets.md#relationships`). Apply the first matching step, then query again:
 
 1. No open ticket is unblocked: report each with its open blockers and **halt**.
 2. Has `ship-it:reviewed`: when `<spec>` carries `ship-it:reviewed`, run `gh issue edit <spec> --remove-label "ship-it:reviewed"` first. Close `<n>` (`gh issue close <n> --comment "<summary>"`).
