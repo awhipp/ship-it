@@ -80,7 +80,7 @@ Load only the active row's files and named sections (resumes skip `#intake`). In
 | 9 | An open `ticket_set` issue lacks `ship-it:validated`, `unprepared_bugs` empty | Run the pre-validation gate (`tickets.md#pre-validation-gate`), then validate `ticket_set` (`verify.md#target-ticket-set`). | `approved`: **halt (Boundary 2 exit)**, or **halt** for open `ship-it:bug` approval. Else query again (row 6 on blockers, 9 after questions). |
 | 10 | `unprepared_bugs` is non-empty | Prepare the lowest-numbered (`tickets.md#bug-preparation`). | Query again (row 10 or 9). |
 | 11 | An open issue exists in `ticket_set` | Work `frontier_ticket` (below). | Query again after each step. |
-| 12 | Spec lacks `ship-it:reviewed` | Final review (`verify.md#target-final`, `#shared-rules`). | `approved`: row 13 or 14. Fix tickets created: **halt** for their approval. Else row 12 after questions. |
+| 12 | Spec lacks `ship-it:reviewed` | Final review (`verify.md#target-final`, `#shared-rules`). | `approved`: row 13 or 14. Fix tickets created: query again (row 9). Else row 12 after questions. |
 | 13 | No pull request for the branch | Close out (`implement.md#initial-close-out`). | **Halt (Boundary 3 exit).** |
 | 14 | Pull request is `OPEN` and `unsynced_tickets` is non-empty | Sync pull request (`implement.md#pull-request-sync`). | **Halt (Boundary 3 exit).** |
 | 15 | Pull request is `OPEN` or `CLOSED` | Report that it awaits merge or closed unmerged. | **Stop.** |
@@ -105,7 +105,7 @@ Dispatch one leaf subagent at a time and await its four-line return block.
 - **`Questions` other than `None`**:
   - Resolve Questions before remediating Blockers.
   - Below cap or non-verification role: batch-prompt once (interactive tool if available, else plain text and end turn); post reply as `## Answers` on target (`<spec>` for slicing, validation, final review).
-  - Fold settled answers via surgical body edit (implementation questions go to next implementer); strip `ship-it:validated` from edited open tickets and open direct dependency neighbors. Halt if Row 12 created fix tickets, else query again.
+  - Fold settled answers via surgical body edit (implementation questions go to next implementer); strip `ship-it:validated` from edited open tickets and open direct dependency neighbors. Query again.
 - **Conductor action or any other return**: Follow the row's Transition.
 
 ## 5. Report at every halt

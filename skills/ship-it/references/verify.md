@@ -63,9 +63,7 @@ Audit the feature diff after every ticket closes. The fixed point is `git merge-
 2. Run the spec's `## Testing seams` and closed tickets' criteria; missing verification is a Blocker. On delta-audit runs, re-run only changed checks, prior failures, and criteria of tickets closed since the latest `## Review: Final` report (all closed tickets when none exists).
 3. Run [diff axes](#diff-axes), checking across tickets for every observable behaviour and Decision Register entry without dead code or inconsistent names. On delta-audit runs, also verify newly closed tickets, raising only uncleared prior findings, defects in the delta or those tickets, and cross-ticket regressions.
 4. Post `## Review: Final` on `<spec>` with `**Audited**:` spanning the full `<merge-base>..<head-sha>` range, adding `ship-it:reviewed` on `<spec>` when approved.
-5. On Blockers, create one fix ticket per Blocker with `--parent <spec-id>` and list in `Issues:`. Title: `[<slug>] Ticket: Fix <gist>`; labels: `ship-it:ticket,ship-it:validated`. Follow [ticket template](tickets.md#ticket-template): `## Slice goal` quotes the Blocker and cites `Spec §`; settled guidance enters criteria.
-   Human approval at the fix-ticket halt satisfies Invariant-3 non-author validation for fix tickets carrying `ship-it:validated`.
-
+5. On Blockers, create fix tickets covering every Blocker with `--parent <spec-id>` and list in `Issues:`. Title: `[<slug>] Ticket: Fix <gist>`; label: `ship-it:ticket`. Follow [ticket template](tickets.md#ticket-template): `## Slice goal` quotes the Blocker and cites `Spec §`; settled guidance enters criteria.
 ### Diff axes
 
 - **Standards**: Read `CONTRIBUTING.md`, style guides, and linter config (skip what linters catch). Flag ticket-numbered files, ad-hoc harnesses, and transient references as [Universal Testing Standards](writing.md#universal-testing-standards) Blockers.
@@ -115,7 +113,7 @@ Run before question triage or routing on every non-`failed` `validate`, `review`
 2. **Return fields**: Reject `approved` with non-`None` `Questions:` and unknown verdicts (e.g. `done`). Allow `Evidence: None` only on pass-1 `validate` `approved` (`Passes` 0 before dispatch). Otherwise `comments[C_pre:]` must contain a comment whose `url` equals `Evidence:`, so stale reports fail.
 3. **Labels**: Approval label is `ship-it:validated` (spec, ticket-set) or `ship-it:reviewed` (ticket, final). `approved` needs that label without `ship-it:changes-requested`; `changes-requested` needs `ship-it:changes-requested` without that label; `questions` needs neither. Exceptions:
    - **Ticket-set**: `approved` needs `validated` on all open `ticket_set` tickets (`gh issue view <t> --json labels`, bypassing search lag). `changes-requested` needs `changes-requested` on `<spec>`; `questions` needs `<spec>` without that label and an open ticket lacking `validated`.
-   - **Final `changes-requested`**: `<spec>` lacks `reviewed`, and `Issues:` names a new ticket absent from pre-dispatch `ticket_set`; `gh issue view <fix> --json state,labels,title` shows `OPEN`, `ship-it:ticket`, `ship-it:validated`, and `[<slug>]` prefix.
+   - **Final `changes-requested`**: `<spec>` lacks `reviewed`, and `Issues:` names a new ticket absent from pre-dispatch `ticket_set`; `gh issue view <fix> --json state,labels,title` shows `OPEN`, `ship-it:ticket` without `ship-it:validated`, and `[<slug>]` prefix.
 4. **Mismatch halt**: Route auth/network `gh` errors to `SKILL.md` § 2 `Errors`. On any failed check (including unresolved fix-ticket IDs), halt as `failed` reporting expected vs. observed verdict, labels, issue, and step. When all checks pass, update Ship-it State.
 
 ### Question triage after verification
