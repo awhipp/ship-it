@@ -80,9 +80,9 @@ Conductor only on gate rows; verification roles skip this section.
 Only the conductor writes one `## Ship-it State` comment on `<spec>`. No routing, count, handoff, cross-check, fixed-point, or state decision reads a report.
 
 - **Lookup**: `gh issue view <spec> --json comments --jq '[.comments[] | select(.body | startswith("## Ship-it State")) | {url, body}] | last'`. Read the whole body.
-- **Contents**: Two tables. Gate rows: `spec-validation`, `ticket-set-validation`, `final-review` (columns: `Passes`, `Non-approved`, `Last verdict`). Ticket rows: one per `#<n>` (columns: `Fixed point`, `Handed off` (`yes`|`no`), `Passes`, `Non-approved`, `Last verdict`). Counts start at 0; `Last verdict` starts at `none`, else verdict plus `Evidence:` URL.
+- **Contents**: Two tables. Gate rows: `spec-validation`, `ticket-set-validation`, `final-review` (columns: `Passes`, `Non-approved`). Ticket rows: one per `#<n>` (columns: `Fixed point`, `Handed off` (`yes`|`no`), `Passes`, `Non-approved`). Counts start at 0.
 - **Writes**: Create via `gh issue comment`, edit via `gh api -X PATCH repos/{owner}/{repo}/issues/comments/<id> -F body=@<file>` (`<id>` ends `url`), and delete the temp file. Update only when:
-  - **Verdict passes cross-check**: `Passes` + 1 and set `Last verdict`; `changes-requested`/`questions` adds 1 to `Non-approved`. `approved` zeroes both per gate, starting the next cycle at pass 1.
+  - **Verdict passes cross-check**: `Passes` + 1; `changes-requested`/`questions` adds 1 to `Non-approved`. `approved` zeroes both per gate, starting the next cycle at pass 1.
   - **Ticket handed off**: Before `implement` lacking `Fixed point`, record sha from `git ls-remote origin refs/heads/<branch>` (else `git rev-parse origin/<default-branch>`). Set `Handed off` to `yes` on `implement` `done`.
   - **Human gate reset** (cap halt choice 1): `Non-approved` becomes 0; `Passes` stays so later passes stay delta-only.
 - **Missing comment**: Create with zero counts and report at next halt. A ticket under review lacking `Fixed point` halts and asks.
@@ -94,12 +94,12 @@ Pass 1 is a full audit unless `final-review` runs with an `OPEN` pull request fo
 Rows 5–7, 9, 11 (Steps 3–4), and 12 check `Non-approved` first; at 2, run the cap halt. Both `changes-requested` and `questions` count.
 
 Before a verification dispatch:
-- Read `Passes` and record `C_pre` via `gh issue view <issue> --json comments --jq '.comments | length'` on the Verdict issue (`<n>` for review, `<spec>` else).
+- Read `Passes`.
 - Pass the [delta audit](isolation.md#delta-audit-directive) and fixed point per [Tier 1](isolation.md#tier-1-dispatch-packet) and [Tier 2](isolation.md#tier-2); omit on non-verification roles.
 
 ### Cap halt
 
-Name the gate and issue, link `Last verdict`, list unresolved findings and `Questions`, and offer exactly three choices (interactive tool if available, else plain text before ending the turn):
+Name the gate and issue, link its latest report, list unresolved findings and `Questions`, and offer exactly three choices (interactive tool if available, else plain text before ending the turn):
 
 1. **Reply with guidance**: Post `## Answers` on the gate issue, fold into target bodies (spec, open tickets, ticket and spec on contract changes, or open fix-ticket criteria), strip `ship-it:validated` from edited open tickets and open direct dependency neighbors, then re-query and route.
 2. **Apply approval label manually**: Only waiver (`ship-it:validated` on `<spec>` or all open `ticket_set` tickets; `ship-it:reviewed` on `<n>` or `<spec>`). Route again once applied.
@@ -109,9 +109,8 @@ Name the gate and issue, link `Last verdict`, list unresolved findings and `Ques
 
 Run before question triage or routing on every non-`failed` `validate`, `review`, or `final-review` return.
 
-1. **Fetch** `gh issue view <issue> --json labels,comments --jq '{labels: [.labels[].name], comments: [.comments[].url]}'` on the Verdict issue.
-2. **Return fields**: Reject `approved` with non-`None` `Questions:` and unknown verdicts (e.g. `done`). Allow `Evidence: None` only on pass-1 `validate` `approved` (`Passes` 0 before dispatch). Otherwise `comments[C_pre:]` must contain a comment whose `url` equals `Evidence:`, so stale reports fail.
-3. **Labels**: Approval label is `ship-it:validated` (spec, ticket-set) or `ship-it:reviewed` (ticket, final). `approved` needs that label without `ship-it:changes-requested`; `changes-requested` needs `ship-it:changes-requested` without that label; `questions` needs neither. Exceptions:
+1. **Fetch** `gh issue view <issue> --json labels --jq '[.labels[].name]'` on the Verdict issue (`<n>` for review, `<spec>` else).
+2. **Return fields**: Reject `approved` with non-`None` `Questions:` and unknown verdicts (e.g. `done`).3. **Labels**: Approval label is `ship-it:validated` (spec, ticket-set) or `ship-it:reviewed` (ticket, final). `approved` needs that label without `ship-it:changes-requested`; `changes-requested` needs `ship-it:changes-requested` without that label; `questions` needs neither. Exceptions:
    - **Ticket-set**: `approved` needs `validated` on all open `ticket_set` tickets (`gh issue view <t> --json labels`, bypassing search lag). `changes-requested` needs `changes-requested` on `<spec>`; `questions` needs `<spec>` without that label and an open ticket lacking `validated`.
    - **Final `changes-requested`**: `<spec>` lacks `reviewed`, and `Issues:` names a new ticket absent from pre-dispatch `ticket_set`; `gh issue view <fix> --json state,labels,title` shows `OPEN`, `ship-it:ticket` without `ship-it:validated`, and `[<slug>]` prefix.
 4. **Mismatch halt**: Route auth/network `gh` errors to `SKILL.md` § 2 `Errors`. On any failed check (including unresolved fix-ticket IDs), halt as `failed` reporting expected vs. observed verdict, labels, issue, and step. When all checks pass, update Ship-it State.
