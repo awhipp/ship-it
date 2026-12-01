@@ -53,9 +53,9 @@ Change only by explicit breaking decision.
 
 - Tightening any sentence is allowed. A reworded sentence keeps every term, quantifier (such as `exactly`), and source it had. Reviewers judge meaning, not hunk count.
 
-## Skill conventions
+## Authoring standards for `skills/ship-it/`
 
-Conventions change by a minor bump, and the PR reviewer judges each against `skills/ship-it/` changes.
+These govern how contributors and their agents plan, write, and review changes to `skills/ship-it/`. They are not instructions for the skill at run time. The PR reviewer judges each change against them.
 
 - **Progressive disclosure**: Load a file or section only when the active step needs it. Always-loaded files (`SKILL.md`, `isolation.md`, `writing.md`) hold only rules every run uses.
 - **Single source**: A rule lives in one file; other files cite it by anchor and never restate it. A link from an always-loaded file into a conditional file is a citation only. A PR that adds a cross-file link or load trigger reports the bytes it adds to each role's load.
