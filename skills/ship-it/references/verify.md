@@ -26,7 +26,7 @@ The conductor closes reviewed tickets.
 
 ## Target: spec
 
-- **Checks**: Contradictions with requirements, settled decisions, invariants, or active code on `origin/<default-branch>` at the session's Base (fetch only when Base is absent or unresolvable, and fall back to local `HEAD` with one Warning when the fetch fails). Boundaries and contracts against active code and the repository's instruction files and ADRs. Source fidelity, traceability, test seams, and altitude.
+- **Checks**: Contradictions with requirements, settled decisions, invariants, or active code on `origin/<default-branch>` at `Base` (fetch only when it is absent or does not resolve locally, and fall back to local `HEAD` with one Warning when the fetch fails). Boundaries and contracts against active code and the repository's instruction files and ADRs. Source fidelity, traceability, test seams, and altitude.
 - **Spec altitude**: Raise Blockers and Questions only where two implementers could disagree on a cross-component boundary, contract, or invariant. Exempt `## Deferred to slicing` unless an entry contradicts requirements, settled decisions, invariants, or code.
 - **Unimplemented requirements**: Treat them as work to build. Raise a Blocker only when the spec misstates existing code.
 - **Pass 2+**: Limit the edit surface to sections cited in the latest report and later `## Answers`.
@@ -59,7 +59,7 @@ Audit one ticket's diff. Return `failed` when the packet's fixed point is missin
 
 Audit the feature diff after every ticket closes. The fixed point is `git merge-base origin/<default-branch> HEAD`. Read no comments on closed tickets. Return `failed` when the merge-base does not resolve or the diff is empty.
 
-1. Fetch and check out `<branch>`, and survey `git --no-pager diff --stat <merge-base>...HEAD`. On full runs, inspect `<merge-base>..HEAD`. On delta-audit runs, read `<prev-head-sha>` from the latest `## Review: Final` `**Audited**:` line and inspect `<prev-head-sha>..HEAD`, else `<merge-base>..HEAD` when no prior report exists. When `HEAD` is unchanged, check folded edits against `<merge-base>..HEAD`.
+1. Fetch `origin/<default-branch>` and `<branch>`, check out `<branch>`, and survey `git --no-pager diff --stat <merge-base>...HEAD`. On full runs, inspect `<merge-base>..HEAD`. On delta-audit runs, read `<prev-head-sha>` from the latest `## Review: Final` `**Audited**:` line and inspect `<prev-head-sha>..HEAD`, else `<merge-base>..HEAD` when no prior report exists. When `HEAD` is unchanged, check folded edits against `<merge-base>..HEAD`.
 2. Run the spec's `## Testing seams` and closed tickets' criteria; missing verification is a Blocker. On delta-audit runs, re-run only changed checks, prior failures, and criteria of tickets closed since the latest `## Review: Final` report (all closed tickets when none exists).
 3. Run [diff axes](#diff-axes), checking across tickets for every observable behaviour and Decision Register entry without dead code or inconsistent names. On delta-audit runs, also verify newly closed tickets, raising only uncleared prior findings, defects in the delta or those tickets, and cross-ticket regressions.
 4. Post `## Review: Final` on `<spec>` with `**Audited**:` spanning the full `<merge-base>..<head-sha>` range, adding `ship-it:reviewed` on `<spec>` when approved.
