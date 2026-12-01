@@ -26,7 +26,7 @@ The conductor closes reviewed tickets.
 
 ## Target: spec
 
-- **Checks**: Contradictions with requirements, settled decisions, invariants, or active code on `origin/<default-branch>` (fetch it, and fall back to local `HEAD` with one Warning). Boundaries and contracts against active code and the repository's instruction files and ADRs. Source fidelity, traceability, test seams, and altitude.
+- **Checks**: Contradictions with requirements, settled decisions, invariants, or active code on `origin/<default-branch>` at the session's Base (fetch only when Base is absent or unresolvable, and fall back to local `HEAD` with one Warning when the fetch fails). Boundaries and contracts against active code and the repository's instruction files and ADRs. Source fidelity, traceability, test seams, and altitude.
 - **Spec altitude**: Raise Blockers and Questions only where two implementers could disagree on a cross-component boundary, contract, or invariant. Exempt `## Deferred to slicing` unless an entry contradicts requirements, settled decisions, invariants, or code.
 - **Unimplemented requirements**: Treat them as work to build. Raise a Blocker only when the spec misstates existing code.
 - **Pass 2+**: Limit the edit surface to sections cited in the latest report and later `## Answers`.
