@@ -84,7 +84,7 @@ Never merge the pull request. Both modes fetch `origin/<default-branch>` and `or
 
 - **Closing entries**: List completed non-bug tickets as `Closes #<n>` (with title) in the main closing list, and `ship-it:bug` tickets as `- #<n> (<title>) - Closes #<n>` under `### Addendum Bugs`.
 - **Repository checklist**: Inspect target-repository guidance documents (instruction files, contributing guides, or pull request templates) for pull request checklist requirements and satisfy them dynamically against `origin/<default-branch>..HEAD` without hardcoding repository-specific metrics.
-- **Publish**: Write the body to a temp file (`--body-file <file>`) and return `done` with `Evidence: None`.
+- **Publish**: Write the body to a temp file and pass it with `--body-file <file>`. After the pull request is created or edited, return `done` with `Evidence: None`.
 
 ### Initial close-out
 
