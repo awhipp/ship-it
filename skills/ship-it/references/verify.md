@@ -9,7 +9,7 @@
 - **Pass 1 is complete**: Map every spec behaviour, Decision Register entry, and Deferred entry to the artifact.
 - **Delta-only when directed**: Under the [delta-audit directive](isolation.md#delta-audit-directive), raise nothing outside its scope.
 - **Altitude**: `Target: spec` forbids low-level detail (file paths, internal functions, and slice flags outside `## Decision Register`; public contracts and `Reproduction seam` commands are exempt). Altitude violations on either target are Blockers, including missing `Target: ticket-set` detail (absent exact touchpoints, pointer-only `Design deltas`, or non-self-contained criteria). `Not applicable, because <reason>.` counts as content.
-- **Prose**: Local style guides override [Core Rules](writing.md#core-rules). Other breaches are validation Warnings and review Nits. Ambiguity, contradictions, [Universal Testing Standards](writing.md#universal-testing-standards), [shell conventions](writing.md#shell-conventions), and [bounded-search truncation](writing.md#bounded-search-truncation) are Blockers.
+- **Prose**: Local guides override [Core Rules](writing.md#core-rules). Other breaches are validation Warnings and review Nits. Ambiguity, contradictions, [Universal Testing Standards](writing.md#universal-testing-standards), [shell conventions](writing.md#shell-conventions), and [bounded-search truncation](writing.md#bounded-search-truncation) are Blockers.
 - **Reports**: Render populated subsections only, formatting each as `**<B|W|Q|S|D>-<n>** [<anchor>]: <text>`. Post the report and return its URL in `Evidence:` ([isolation.md](isolation.md#return-schema)). Clean pass-1 validation posts nothing (`Evidence: None`). Clean pass 2+ posts only `## Validation: <Spec|Ticket set>` and `**Verdict**: Validated`.
 
 ### Severity and outcomes
@@ -70,7 +70,7 @@ Audit the feature diff after every ticket closes. The fixed point is `git merge-
 
 - **Delta range**: On delta-audit runs, inspect `<prev-head-sha>..HEAD` from the latest `**Audited**:` line (or `## Rework` commits on `Target: ticket`), or `<fixed-point>..HEAD` when absent. When `HEAD` is unchanged, check folded edits against `<fixed-point>..HEAD`.
 - **Standards**: Read `CONTRIBUTING.md`, style guides, and linter config (skip issues linters catch), and enforce [Universal Testing Standards](writing.md#universal-testing-standards) (violations are Blockers).
-- **Spec**: Audit against the spec design and ticket `## Low-level design` and `## Acceptance criteria` (bugs: `## Root cause`, `## Reproduction seam`, `## Acceptance criteria`). Quote the requirement per divergence.
+- **Spec**: Audit against the spec design and ticket `## Low-level design` and `## Acceptance criteria` (bugs: `## Root cause`, `## Reproduction seam`, `## Acceptance criteria`). Quote the requirement for each divergence.
 
 Review report format: `## Review: <Ticket #n | Final>`, `**Verdict**: Approved | Changes requested | Questions pending`, ``**Audited**: `<fixed-point>..<head-sha>` (<diff stat>; <verification summary>)``, `### Standards` (S-n, `[<file#Lx>]`), `### Spec` (D-n, `[<spec § heading>]`), and `### Clarifying Questions` (Q-n). Clean passes keep the first three lines. `**Audited**:` always spans `<fixed-point>..<head-sha>`.
 
@@ -101,7 +101,7 @@ Only the conductor writes `## Ship-it State` (one comment on `<spec>`). No routi
 ### Two-pass cap
 
 Pass 1 is a full audit unless `final-review` runs with an `OPEN` branch pull request. That run and pass 2+ carry the delta-audit directive.
-Rows 5–7, 9, 11 (Steps 3–4), and 12 check `Non-approved` first. At 2, run `#cap-halt` (both `changes-requested` and `questions` count).
+Rows 5–7, 9, 11 (Steps 3–4), and 12 check `Non-approved` first. When `Non-approved` reaches 2, run `#cap-halt` (both `changes-requested` and `questions` count).
 
 Before verification dispatch, read `Passes` and pass the [delta audit](isolation.md#delta-audit-directive) and fixed point per [Tier 1](isolation.md#tier-1-dispatch-packet) or [Tier 2](isolation.md#tier-2). Omit both on non-verification roles.
 
@@ -120,7 +120,7 @@ Run before question triage or routing on every non-`failed` `validate`, `review`
 1. **Fetch** `gh issue view <issue> --json labels --jq '[.labels[].name]'` on the Verdict issue (`<n>` for review, `<spec>` else).
 2. **Return fields**: Reject `approved` when `Questions:` is not `None`, and reject verdicts outside the role's set ([isolation.md](isolation.md#return-schema)), such as `done`, as invalid (`invalid verdict <v> for <role>`), halting before step 3.
 3. **Labels**: The approval label (`approval`) is `ship-it:validated` (spec, ticket-set) or `ship-it:reviewed` (ticket, final). Standard gates require `approval` without `ship-it:changes-requested` on `approved`, `ship-it:changes-requested` without `approval` on `changes-requested`, and neither on `questions`. Exceptions:
-   - **Ticket-set**: `changes-requested` requires `ship-it:changes-requested` on `<spec>`. On `approved` or `questions`, run `gh api --paginate "repos/{owner}/{repo}/issues?state=open&labels=ship-it:ticket&per_page=100" --jq '.[] | select(.pull_request == null and (.title | startswith("[<slug>]"))) | {number, labels: [.labels[].name]}'` (bypassing search lag): every open `ticket_set` ticket must appear, `<spec>` lacks `ship-it:changes-requested`, and `ship-it:validated` is present on `<spec>` and all listed tickets (`approved`) or absent from at least one listed ticket (`questions`). Refresh `<spec>` and open `ticket_set` labels in the snapshot from step 1 and this query. On `changes-requested`, run this query after step 4 passes, and trigger `SKILL.md` § 2 **Conflict** if an open ticket is missing.
+   - **Ticket-set**: `changes-requested` requires `ship-it:changes-requested` on `<spec>`. On `approved` or `questions`, run `gh api --paginate "repos/{owner}/{repo}/issues?state=open&labels=ship-it:ticket&per_page=100" --jq '.[] | select(.pull_request == null and (.title | startswith("[<slug>]"))) | {number, labels: [.labels[].name]}'` (bypassing search lag): every open `ticket_set` ticket must appear, `<spec>` lacks `ship-it:changes-requested`, and `ship-it:validated` is present on `<spec>` in both cases, and on all listed tickets (`approved`) or absent from at least one listed ticket (`questions`). Refresh `<spec>` and open `ticket_set` labels in the snapshot from step 1 and this query. On `changes-requested`, run this query after step 4 passes, and trigger `SKILL.md` § 2 **Conflict** if an open ticket is missing.
    - **Final `changes-requested`**: `<spec>` lacks `ship-it:reviewed`, `Issues:` names a new ticket absent from pre-dispatch `ticket_set`, and `gh issue view <fix> --json state,labels,title` shows `OPEN`, `ship-it:ticket`, no `ship-it:validated`, and the `[<slug>]` prefix.
 4. **Mismatch halt**: Route auth or network `gh` errors to `SKILL.md` § 2 `Errors`. On any failed check (including unresolved fix-ticket IDs), halt as `failed` reporting expected versus observed verdict, labels, issue, and step. When all pass, update `## Ship-it State`.
 

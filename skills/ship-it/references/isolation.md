@@ -101,6 +101,6 @@ The conductor reads only this block.
 
 Run actions in the current session, except validation or review may run only as the session's first action.
 When the next routing row is validation or review after another action, halt and print `ship-it <slug>` for a fresh session.
-For `decide`, `slice`, `prepare-bug`, and `validate`, set `Base` from the current session's fetch per [Tier 1](#tier-1-dispatch-packet).
+For `decide`, `slice`, `prepare-bug`, and `validate`, `Base` is the SHA of `origin/<default-branch>` from the current session's fetch. Run `git fetch origin <default-branch>` first when no fetch has run this session, as [Tier 1](#tier-1-dispatch-packet) does.
 
 Apply [Delta-audit directive](#delta-audit-directive) directly on first-action verification when `Passes` >= 1 in `## Ship-it State` or when the directive otherwise applies, and read `review`'s fixed point from `## Ship-it State`.
