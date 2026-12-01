@@ -86,7 +86,7 @@ Never merge the pull request. Both modes fetch `origin/<default-branch>` and `or
 
 ### Initial close-out
 
-Run after final review approves. Read the spec body and open the pull request with the spec body, main closing list (all completed non-bug tickets, `Closes #<spec>`, and distinct `Closes #<source>` from `## Source`), `### Addendum Bugs` when completed bug tickets exist, and the repository checklist:
+Run after final review approves. Read the spec body for the title gist, then open the pull request with a body holding the main closing list (all completed non-bug tickets, `Closes #<spec>`, and distinct `Closes #<source>` from `## Source`), `### Addendum Bugs` when completed bug tickets exist, and the repository checklist:
 
 ```shell
 gh pr create --base <default-branch> --head <branch> --title "[<slug>] <spec gist>" --body-file <file>
@@ -94,4 +94,9 @@ gh pr create --base <default-branch> --head <branch> --title "[<slug>] <spec gis
 
 ### Pull request sync
 
-Edit only the `OPEN` pull request body. Never match tickets from commit messages. After [Close-out](#close-out) setup, query `gh pr list --head "<branch>" --state open --json number,body,url`, returning `failed` with `Evidence: None` when no `OPEN` pull request exists. Select completed closed tickets lacking `Closes #<n>` (not followed by another digit) in the pull request body (`unsynced_tickets`), returning `failed` with `Evidence: None` when empty. Preserve all other body text, append the missing closing entries (creating `### Addendum Bugs` when absent), update the repository checklist, and run `gh pr edit <pr> --body-file <file>`.
+Edit only the `OPEN` pull request body. Never match tickets from commit messages. After the [Close-out](#close-out) setup:
+
+1. Query `gh pr list --head "<branch>" --state open --json number,body,url`. When no `OPEN` pull request exists, return `failed` with `Evidence: None`.
+2. Select the completed closed tickets lacking `Closes #<n>` (not followed by another digit) in the pull request body (`unsynced_tickets`). When `unsynced_tickets` is empty, return `failed` with `Evidence: None`.
+3. Preserve all other body text, and append the missing closing entries, creating `### Addendum Bugs` when absent.
+4. Satisfy the repository checklist, write the updated body to a temp file, and run `gh pr edit <pr> --body-file <file>`.

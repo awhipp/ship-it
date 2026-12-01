@@ -48,10 +48,10 @@ Return `done` with `Issues:` listing all created tickets (`#<n>, ...`) and `Evid
 ## Slicing anti-patterns
 
 - **Docs-Tail**: A trailing ticket only for documentation. Bundle docs into the functional ticket so docs never ship stale or omitted.
-- **Config-Preamble**: A first ticket declaring unused settings or dependencies. Fold config into the first consumer so unused defaults never ship.
+- **Config-Preamble**: A first ticket declaring unused settings or dependencies. Fold config into the first consumer so dead defaults and unused config never ship.
 - **Horizontal Slice**: Separate tickets for data, logic, and interface. Cut vertically through all layers so unintegrated layers never block verification.
-- **Orphaned Scaffolding**: Empty modules or stubs as a ticket. Create scaffolding in the ticket that wires real callers so stubs never ship untested.
-- **Micro-Refactor**: A rename or cleanup ticket blocking functional work. Absorb cleanup into the touched ticket to avoid review churn without a testable seam.
+- **Orphaned Scaffolding**: Empty modules or stubs as a ticket. Create scaffolding in the ticket that wires real callers so dead placeholders and untested seams never ship.
+- **Micro-Refactor**: A rename or cleanup ticket blocking functional work. Absorb cleanup into the touched ticket to avoid review churn without a user-visible seam.
 
 ## Ticket template
 
@@ -120,7 +120,7 @@ The conductor runs this inside Row 9 before dispatching `validate` (`Target: tic
 Diagnose an open `ship-it:bug` issue lacking `ship-it:ticket`, define a reproduction seam, and format the issue as a bug ticket.
 File bug issues as `[<slug>] <gist>` with `ship-it:bug`.
 
-1. **Investigate**: Read the bug issue, parent spec, and `## Answers`. Check out `<branch>` (or `origin/<default-branch>` if absent) and locate the defect by targeted search. When an unwritten product fact blocks diagnosis, post questions on the bug issue and return `questions` without adding `ship-it:ticket`.
+1. **Investigate**: Read the bug issue, its parent spec, and its `## Answers`. Check out `<branch>` (or `origin/<default-branch>` when it does not exist) and locate the defect by targeted search. When an unwritten product fact blocks diagnosis, post the questions on the bug issue and return `questions` without adding `ship-it:ticket`.
 2. **Reproduce**: Find or verify a targeted test or CLI command that fails reliably before any fix. Discard temporary edits afterward.
 3. **Persist**: Write the body with the template below, run `gh issue edit <n> --body-file <file> --parent <spec-id> --add-label "ship-it:ticket"`, and keep `ship-it:bug` as provenance.
 4. **Return**: `done` with `Evidence: None`.

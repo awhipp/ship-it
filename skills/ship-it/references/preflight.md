@@ -1,19 +1,23 @@
 # Preflight: verify repository setup, only when needed
 
 `ship-it` assumes an installed and authenticated `gh` CLI, a `github.com` remote, writable GitHub Issues, and the required label set.
-Run this checklist only on `ship-it preflight` or `ship-it init`, on a failed `gh` or shell command, or for Check 0 alone on a version directive from `SKILL.md` § 1.
+Run this checklist only in three situations:
+
+- The user runs `ship-it preflight` or `ship-it init`.
+- A `gh` command or shell command fails during a run.
+- The user runs a version directive from `SKILL.md` § 1, which runs Check 0 only.
 
 ## Checklist
 
 Run every check, then report all findings at once and halt:
 
-0. **Skill version**: Read `version.json` in the skill directory for installed `version`, `released` date, and `minGhVersion`. Query the latest upstream release with `gh api repos/awhipp/ship-it/releases/latest --jq '{tag: .tag_name, date: .published_at}'`, reporting only local details on failure.
+0. **Skill version**: Read `version.json` in the skill directory for installed `version`, `released` date, and `minGhVersion`. Query the latest upstream release with `gh api repos/awhipp/ship-it/releases/latest --jq '{tag: .tag_name, date: .published_at}'`. On network or API failure, report the local version details instead.
 1. **`gh` version**: Run `gh --version` and require `gh` at or above `minGhVersion` from Check 0 for every flag and JSON field the skill uses. Native sub-issue and blocked-by links require `github.com` or GHES 3.19+.
 2. **GitHub remote**: Run `git remote -v` and confirm a `github.com` remote exists.
 3. **Authentication**: Run `gh auth status` and confirm an active login.
 4. **Writable issues**: Run `gh repo view --json hasIssuesEnabled,viewerPermission`. Confirm `hasIssuesEnabled` is `true` and `viewerPermission` is `WRITE`, `MAINTAIN`, or `ADMIN`.
 5. **Labels**: Run `gh label list --search "ship-it:" --limit 100 --json name`. Check truncation per [writing.md](writing.md#bounded-search-truncation), then create only missing labels from [Label set](#label-set) so existing labels keep their colors and descriptions.
-6. **PowerShell session**: Read `$PSVersionTable` in the current shell only without spawning another shell. Report nothing when `$PSVersionTable` is undefined. When `PSEdition` is not `Core` or `PSVersion` is below 7.4, add an advisory finding naming migration to `pwsh` 7.4 or later.
+6. **PowerShell session**: Read `$PSVersionTable` in the current shell only without spawning another shell. Report nothing when `$PSVersionTable` is undefined. When `PSEdition` is not `Core` or `PSVersion` is below 7.4, add an advisory finding that names the migration to `pwsh` 7.4 or later.
 
 ## Shell conventions
 

@@ -15,7 +15,7 @@ Run only for a new feature. Hold the confirmed `Request` in context until first 
 
 ## The map
 
-The map is an issue titled `[<slug>] Map: <destination gist>` with `ship-it:map`. Keep `## Notes` and `## Decisions so far` to single-sentence bullets (summary and issue link per closed decision ticket):
+The map is an issue titled `[<slug>] Map: <destination gist>` with the `ship-it:map` label. Keep `## Notes` and `## Decisions so far` to single-sentence bullets (a summary and issue link per closed decision ticket):
 
 ```markdown
 ## Source
@@ -143,7 +143,7 @@ When validation applies `ship-it:changes-requested`, edit the spec body directly
 
 ## Source-issue adoption
 
-Adopt `#<n>` in place from `ship-it #<n>` with the caller's title, type label, and optional Notes bullet:
+Publish a map or spec from `ship-it #<n>` by adopting `#<n>` in place, with the caller's title, type label, and optional Notes bullet:
 
-1. Post `## Original request` plus the current body (`gh issue view <n> --json body --jq .body`) when non-empty.
+1. Post a comment of `## Original request` plus the current body (`gh issue view <n> --json body --jq .body`) when the body is non-empty.
 2. Run `gh issue edit <n> --title "<title>" --add-label "<type-label>" --body-file <file>`, including the Notes bullet when configured.

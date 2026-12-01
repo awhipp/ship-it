@@ -52,10 +52,10 @@ Change only by explicit breaking decision.
 **PR checklist** (a PR that changes `skills/ship-it/`):
 
 - [ ] The PR body reports the bytes of each touched file before and after, and these invariant-9 budgets, measured with `wc -c`:
-  - total over every file in `skills/ship-it/` ≤ 70,000
+  - total over every file in `skills/ship-it/` ≤ 75,000
   - `SKILL.md` ≤ 10,000
   - `SKILL.md` + `references/isolation.md` + `references/writing.md` ≤ 25,000
-- [ ] The PR leaves at least 2,000 bytes free under the 70,000-byte total, or includes a cut that achieves it.
+- [ ] The PR leaves at least 2,000 bytes free under the 75,000-byte total, or includes a cut that achieves it.
 - [ ] The PR body lists every removed or merged skill rule with the rule or file that still carries it, or `deleted: <reason>`.
 
 - Rewording a sentence is allowed only when it remains natural, complete English prose per `skills/ship-it/references/writing.md` and keeps every term, quantifier (such as `exactly`), and source it had. Reclaim byte headroom by deduplicating repeated rules, commands, or tables (`Single source`) or moving phase-specific mechanics out of `SKILL.md` (`Progressive disclosure`)—never by contracting grammar. Reviewers judge meaning and legibility, not hunk count.

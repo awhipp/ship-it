@@ -1,6 +1,7 @@
 # Isolation: who runs each action
 
-Isolation keeps authoring bias out of verification and keeps the conductor's context small without absorbing raw diffs, transcripts, or implementation rationale.
+Isolation keeps authoring bias out of verification and keeps the conductor's context small.
+The conductor orchestrates without absorbing raw diffs, transcripts, or implementation rationale.
 
 ## Pick the tier
 
@@ -77,7 +78,7 @@ Delta-audit directive:
 1. Read the prior reports for this gate and the control comments (`## Answers` and `## Auto-resolved Decisions`) from GitHub.
 2. Verify clearance of every prior Blocker and Question.
 3. Restrict new Blockers and `Clarifying Questions` to three classes: uncleared prior findings, defects in text or diffs modified since the prior pass, and factual regressions or contradictions against active code or source requirements.
-4. Keep prior Warnings and belated non-regression notes on unchanged surface non-blocking: record them as advisory Warnings in validation gates, or classify them as Nits (or omit them) in review gates. Suppress verbatim repeated Warnings.
+4. Keep prior Warnings and belated non-regression notes on unchanged surface non-blocking. In validation gates, record those findings as advisory Warnings. In review gates, classify them as Nits or omit them. Suppress verbatim repeated Warnings.
 5. Honor all prior settled decisions.
 ```
 
@@ -102,4 +103,4 @@ Run actions in the current session, except validation or review may run only as 
 When the next routing row is validation or review after another action, halt and print `ship-it <slug>` for a fresh session.
 For `decide`, `slice`, `prepare-bug`, and `validate`, set `Base` from the current session's fetch per [Tier 1](#tier-1-dispatch-packet).
 
-Apply [Delta-audit directive](#delta-audit-directive) directly on first-action verification when `Passes` >= 1 or when it otherwise applies, and read `review`'s fixed point from `## Ship-it State`.
+Apply [Delta-audit directive](#delta-audit-directive) directly on first-action verification when `Passes` >= 1 in `## Ship-it State` or when the directive otherwise applies, and read `review`'s fixed point from `## Ship-it State`.
