@@ -45,7 +45,7 @@ gh pr list --head "<branch>" --state all --json number,state,url
 ```
 
 - **Truncation**: At 100 results, warn per `writing.md#bounded-search-truncation`, rerun once per label (`ship-it:map`, `spec`, `ticket`, `bug`, `research`, `prototype`, `grilling`, `task`) with `--label`, and merge by number. Halt if a rerun hits 100.
-- **Fresh reads**: After non-halting steps, refresh conductor-edited issues and `Issues:` via `gh issue view <n> --json number,title,labels,assignees,state,stateReason,blockedBy`. After `Target: ticket-set`, refresh `<spec>` and open `ticket_set` labels from `verify.md#verdict-cross-check` instead. Overlay fresh reads when full queries lag after edits. Keep `[<slug>]`-prefixed entries and unprefixed issues entering Row 9 (`tickets.md#pre-validation-gate`).
+- **Fresh reads**: After non-halting steps, refresh conductor-touched issues and `Issues:` via `gh issue view <n> --json number,title,labels,assignees,state,stateReason,blockedBy`. After `Target: ticket-set`, refresh `<spec>` and open `ticket_set` labels from `verify.md#verdict-cross-check` instead of the `gh issue view` refresh. Overlay fresh reads when full queries lag after edits. Keep `[<slug>]`-prefixed entries and unprefixed issues entering Row 9 (`tickets.md#pre-validation-gate`).
 - **Conflict**: Re-query once in full when `Issues:` names an unknown issue (outside new `slice` or `final-review` tickets) or a fresh read contradicts a non-verification postcondition. **Halt** as `failed` if the mismatch persists.
 - **Predicates**: Partition issues by label into `map`, `spec`, `ticket`, and `bug`. `ticket_set` holds `ship-it:ticket` issues, `unprepared_bugs` holds open `ship-it:bug` issues lacking `ship-it:ticket`, and `frontier_ticket` is the lowest-numbered open `ticket_set` issue whose blockers are all `CLOSED`. Evaluate `unsynced_tickets` lazily only when Rows 1–13 miss and the branch pull request is `OPEN` ([definition](references/implement.md#pull-request-sync)).
 - **Branch and pull requests**: Read `<branch>` once from `<spec>` `## Source`. Run `gh pr list` only when `<branch>` is known and after `close-out` before halting. Prefer `MERGED` over `OPEN` over `CLOSED` (`CLOSED` means unmerged).
@@ -62,7 +62,7 @@ Load only the active row's files and sections (resumes skip `#intake`). In Tier 
 | [plan.md](references/plan.md) | `#intake` for a new feature; map sections on Rows 1–2; `#spec`, `#spec-remediation` on Rows 1, 4, 5. |
 | [tickets.md](references/tickets.md) | Rows 6, 8–10, and Row 11 blocker checks. |
 | [verify.md](references/verify.md) | `#gate-control` on Rows 5–7, 9, 11 (Steps 3–5), 12, and § 4 comments; target sections in Tier 2 only. |
-| [implement.md](references/implement.md) | `#frontier-ticket` on Row 11; `#close-out` and `#pull-request-sync` on Row 14; Tier 2 actions on Rows 11, 13–14. |
+| [implement.md](references/implement.md) | `#frontier-ticket` on Row 11; `#close-out-setup` and `#pull-request-sync` on Row 14; Tier 2 actions on Rows 11, 13–14. |
 | [preflight.md](references/preflight.md) | `preflight`, `init`, `version`, or a failed `gh`. |
 
 ## 3. Route: the first matching row wins

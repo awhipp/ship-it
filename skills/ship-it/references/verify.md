@@ -62,7 +62,7 @@ Audit the feature diff after every ticket closes. The fixed point is `git merge-
 
 1. Fetch `origin/<default-branch>` and `<branch>`, check out `<branch>`, and survey `git --no-pager diff --stat <merge-base>...HEAD`. Inspect `<merge-base>..HEAD` on full runs, or the [delta range](#diff-axes) on delta-audit runs.
 2. Run the spec's `## Testing seams` and closed tickets' criteria (missing verification is a Blocker). On delta-audit runs, re-run only changed checks, prior failures, and criteria of tickets closed since the latest `## Review: Final` report (all closed tickets when none exists).
-3. Run [diff axes](#diff-axes), checking across tickets for every observable behaviour and Decision Register entry without dead code or naming drift. On delta-audit runs, also verify newly closed tickets under the [delta-audit directive](isolation.md#delta-audit-directive).
+3. Run [diff axes](#diff-axes), checking across tickets for every observable behaviour and Decision Register entry without dead code or naming drift. On delta-audit runs, also verify newly closed tickets, raising only uncleared prior findings, defects in the delta or those tickets, and cross-ticket regressions per the [delta-audit directive](isolation.md#delta-audit-directive).
 4. Post `## Review: Final` on `<spec>` with `**Audited**:` spanning the full `<merge-base>..<head-sha>`, adding `ship-it:reviewed` to `<spec>` when approved.
 5. On Blockers, create `[<slug>] Ticket: Fix <gist>` (`ship-it:ticket`, `--parent <spec-id>`) covering every Blocker and list each in `Issues:`, using [ticket template](tickets.md#ticket-template) (`## Slice goal` quotes the Blocker and cites `Spec §`, and settled guidance enters criteria).
 
@@ -109,7 +109,7 @@ Before verification dispatch, read `Passes` and pass the [delta audit](isolation
 
 Name the gate and issue, link the latest report ([Comment cache](#comment-cache)), list unresolved findings and `Questions`, and offer exactly three choices (interactive tool when available, else plain text before ending the turn):
 
-1. **Reply with guidance**: Post `## Answers` on the gate issue, fold into target bodies (spec, open tickets, ticket and spec on contract changes, or open fix-ticket criteria) and strip `ship-it:validated` per `SKILL.md` § 4, then re-query and route.
+1. **Reply with guidance**: Post `## Answers` on the gate issue, fold into target bodies (spec, open tickets, ticket and spec on contract changes, or open fix-ticket criteria) and strip `ship-it:validated` from edited open tickets and their open direct dependency neighbors, then re-query and route.
 2. **Apply approval label manually**: Waiver only (`ship-it:validated` on `<spec>` or all open `ticket_set` tickets; `ship-it:reviewed` on `<n>` or `<spec>`). Re-query and route once applied.
 3. **Stop**: End the run without changing labels.
 

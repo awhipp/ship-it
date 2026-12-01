@@ -78,6 +78,8 @@ Resolve every Blocker in the latest review of a `ship-it:changes-requested` tick
 
 ## Close-out
 
+### Close-out setup
+
 Never merge the pull request. Both modes fetch `origin/<default-branch>` and `origin/<branch>`, check out `<branch>`, and query closed tickets (`gh issue list --label "ship-it:ticket" --search "[<slug>] in:title" --state closed --limit 100 --json number,title,labels,stateReason`), checking truncation per [writing.md](writing.md#bounded-search-truncation) and keeping `[<slug>]`-prefixed `COMPLETED` issues.
 
 - **Closing entries**: List completed non-bug tickets as `Closes #<n>` (with title) in the main closing list, and `ship-it:bug` tickets as `- #<n> (<title>) - Closes #<n>` under `### Addendum Bugs`.
@@ -94,7 +96,7 @@ gh pr create --base <default-branch> --head <branch> --title "[<slug>] <spec gis
 
 ### Pull request sync
 
-Edit only the `OPEN` pull request body. Never match tickets from commit messages. After the [Close-out](#close-out) setup:
+Edit only the `OPEN` pull request body. Never match tickets from commit messages or merge. After the [close-out setup](#close-out-setup):
 
 1. Query `gh pr list --head "<branch>" --state open --json number,body,url`. When no `OPEN` pull request exists, return `failed` with `Evidence: None`.
 2. Select the completed closed tickets lacking `Closes #<n>` (not followed by another digit) in the pull request body (`unsynced_tickets`). When `unsynced_tickets` is empty, return `failed` with `Evidence: None`.

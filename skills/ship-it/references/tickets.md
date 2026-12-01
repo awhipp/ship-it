@@ -47,7 +47,7 @@ Return `done` with `Issues:` listing all created tickets (`#<n>, ...`) and `Evid
 
 ## Slicing anti-patterns
 
-- **Docs-Tail**: A trailing ticket only for documentation. Bundle docs into the functional ticket so docs never ship stale or omitted.
+- **Docs-Tail**: A trailing ticket only for documentation. Bundle docs into the functional ticket so docs never ship stale, omitted, or apart from behaviour.
 - **Config-Preamble**: A first ticket declaring unused settings or dependencies. Fold config into the first consumer so dead defaults and unused config never ship.
 - **Horizontal Slice**: Separate tickets for data, logic, and interface. Cut vertically through all layers so unintegrated layers never block verification.
 - **Orphaned Scaffolding**: Empty modules or stubs as a ticket. Create scaffolding in the ticket that wires real callers so dead placeholders and untested seams never ship.
@@ -92,13 +92,13 @@ Native GitHub links hold all relationships:
 When ticket-set validation applies `ship-it:changes-requested` to `<spec>`:
 
 1. **Read**: Read the latest `## Validation: Ticket set` report, `## Answers`, and `## Auto-resolved Decisions` on `<spec>` via [verify.md](verify.md#comment-cache), and fetch open tickets once per [writing.md](writing.md#bounded-search-truncation).
-2. **Edit**: Fold settled `## Answers` into open ticket bodies and resolve every Blocker with surgical body edits. Leave advisory Warnings untouched, because editing them strips `ship-it:validated` and widens revalidation.
+2. **Edit**: Fold settled `## Answers` into open ticket bodies and resolve Blockers with surgical body edits. Leave advisory Warnings untouched, because editing them strips `ship-it:validated` and widens revalidation.
    - Post no ticket comments and no `## Answers`. Post one `## Auto-resolved Decisions` comment on `<spec>` for each reversible slice-local default, invalidating `<spec>` per [verify.md](verify.md#comment-cache).
    - On bug tickets, fix the root cause, reproduction seam, or criteria. On feature tickets, fix the low-level design, add missing slices, and close redundant tickets (`gh issue close <n> --reason "not planned"`).
    - Obtain user approval when a change alters scope.
    - **Consistency sweep**: When an edit changes a term, threshold, symbol home, or shared contract, update every open ticket body in the same pass.
-   - **Checklists**: Preserve `## Consolidation checklist` items and their `- [x]` states. On feature tickets lacking `ship-it:reviewed`, `ship-it:changes-requested`, and any prior `## Review: Ticket` report, reset `- [x]` items to `- [ ]`. Add new members unchecked.
-3. **Labels**: Remove `ship-it:validated` only from edited, created, or split tickets and their open direct dependency neighbors. Keep `ship-it:validated` on untouched tickets.
+   - **Checklists**: Preserve `## Consolidation checklist` items and their `- [x]` states. On feature tickets lacking `ship-it:reviewed` and `ship-it:changes-requested`, reset `- [x]` items to `- [ ]` unless a prior `## Review: Ticket` report exists. Add new members unchecked.
+3. **Labels**: Strip `ship-it:validated` only from edited, created, or split tickets and their open direct dependency neighbors. Keep `ship-it:validated` on untouched tickets.
 4. **Clear**: Remove `ship-it:changes-requested` from `<spec>`.
 5. **Continue**: Refresh touched issues and route per `SKILL.md` § 2–3.
 

@@ -25,8 +25,8 @@ Both tiers keep GitHub issues, comments, labels, and branch commits as the sole 
 | Validate spec or ticket set | [verify.md](verify.md#target-spec), [verify.md](verify.md#shared-rules) (`Target: spec`); [verify.md](verify.md#target-ticket-set), [verify.md](verify.md#shared-rules), [granularity](tickets.md#granularity-thresholds), [anti-patterns](tickets.md#slicing-anti-patterns) (`Target: ticket-set`) | Subagent: `validate` |
 | Review ticket | [verify.md](verify.md#target-ticket), [verify.md](verify.md#shared-rules) (`Target: ticket`) | Subagent: `review` |
 | Final review | [verify.md](verify.md#target-final), [verify.md](verify.md#shared-rules) (`Target: final`) | Subagent: `final-review` |
-| Close out | [implement.md](implement.md#close-out), [implement.md](implement.md#initial-close-out) | Subagent: `close-out` |
-| Sync pull request | [implement.md](implement.md#close-out), [implement.md](implement.md#pull-request-sync) | Subagent: `close-out` |
+| Close out | [implement.md](implement.md#close-out-setup), [implement.md](implement.md#initial-close-out) | Subagent: `close-out` |
+| Sync pull request | [implement.md](implement.md#close-out-setup), [implement.md](implement.md#pull-request-sync) | Subagent: `close-out` |
 
 ## Context packets
 
