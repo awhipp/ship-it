@@ -11,13 +11,13 @@ Run this checklist only in three situations:
 
 Run every check, then report all findings at once and halt:
 
-0. **Skill version**: Read `version.json` in the skill directory to report the installed `version`, `released` date, and `minGhVersion`. Query the latest upstream release with `gh api repos/awhipp/ship-it/releases/latest --jq '{tag: .tag_name, date: .published_at}'`. On network or API failure, report the local version details instead.
-1. **`gh` version**: Run `gh --version`. Require `gh` at or above the `minGhVersion` value read from `version.json` in Check 0 for every `gh` flag and JSON field the skill requires. Native sub-issue and blocked-by links need github.com or GHES 3.19+.
+0. **Skill version**: Read `version.json` in the skill directory for installed `version`, `released` date, and `minGhVersion`. Query the latest upstream release with `gh api repos/awhipp/ship-it/releases/latest --jq '{tag: .tag_name, date: .published_at}'`. On network or API failure, report the local version details instead.
+1. **`gh` version**: Run `gh --version` and require `gh` at or above `minGhVersion` from Check 0 for every flag and JSON field the skill uses. Native sub-issue and blocked-by links require `github.com` or GHES 3.19+.
 2. **GitHub remote**: Run `git remote -v` and confirm a `github.com` remote exists.
 3. **Authentication**: Run `gh auth status` and confirm an active login.
 4. **Writable issues**: Run `gh repo view --json hasIssuesEnabled,viewerPermission`. Confirm `hasIssuesEnabled` is `true` and `viewerPermission` is `WRITE`, `MAINTAIN`, or `ADMIN`.
-5. **Labels**: Run `gh label list --search "ship-it:" --limit 100 --json name`. Inspect the returned array count and emit the warning in [writing.md](writing.md#bounded-search-truncation) when 100 labels return before checking missing labels. Verify that every label below exists, and run the matching command below only for each missing label, so customized existing labels keep their colors and descriptions.
-6. **PowerShell session**: Read `$PSVersionTable` in the current session shell only, spawning no other shell. When `$PSVersionTable` is undefined, report nothing. When `PSEdition` is not `Core` or `PSVersion` is below 7.4, add an advisory finding that names the migration to `pwsh` 7.4 or later.
+5. **Labels**: Run `gh label list --search "ship-it:" --limit 100 --json name`. Check truncation per [writing.md](writing.md#bounded-search-truncation), then create only missing labels from [Label set](#label-set) so existing labels keep their colors and descriptions.
+6. **PowerShell session**: Read `$PSVersionTable` in the current shell only without spawning another shell. Report nothing when `$PSVersionTable` is undefined. When `PSEdition` is not `Core` or `PSVersion` is below 7.4, add an advisory finding that names the migration to `pwsh` 7.4 or later.
 
 ## Shell conventions
 
@@ -28,38 +28,26 @@ Run every check, then report all findings at once and halt:
 - **Explicit-path search**: Give every `rg`, `grep`, or `find` an explicit path. Reserve pathless `grep` for pipeline filters. Unpathed `find` on Windows invokes `find.exe`.
 - **Non-interactive runs**: Pass flags such as `--yes` and set `GIT_TERMINAL_PROMPT=0` (`$env:GIT_TERMINAL_PROMPT = '0'` in `pwsh`). Redirect `< /dev/null` in POSIX shells or pipe `$null | <cmd>` in `pwsh` when a command might read standard input.
 - **No pagers**: Use `git --no-pager` or `--json --jq`. Otherwise set `GIT_PAGER=cat` or `GH_PAGER=cat` (`$env:` form in `pwsh`).
-- **Transient write retry**: When a `gh` write fails with a GraphQL, HTTP 5xx, or timeout error, read the target back first (`gh issue view <n> --json title,body,labels,state,comments`, `gh issue list --state open --limit 100 --json number,title`, or `gh pr list --head "<branch>" --state all --json number,state,url`). Retry once only when the mutation is absent, and keep the temporary `--body-file` until then. A subagent returns `failed` on a repeated error.
+- **Transient write retry**: When a `gh` write fails with a GraphQL, HTTP 5xx, or timeout error, read the target back first (`gh issue view <n> --json title,body,labels,state,comments`, `gh issue list --state open --limit 100 --json number,title`, or `gh pr list --head "<branch>" --state all --json number,state,url`). Retry once only if the mutation is absent, and keep the temporary `--body-file` until then. A subagent returns `failed` on a repeated error.
 
 ## Label set
 
-Apply at most one type label per issue, plus any applicable status and provenance labels:
-
-| Label | Kind |
-| :--- | :--- |
-| `ship-it:map` | type |
-| `ship-it:spec` | type |
-| `ship-it:ticket` | type |
-| `ship-it:bug` | provenance |
-| `ship-it:research` | type |
-| `ship-it:prototype` | type |
-| `ship-it:grilling` | type |
-| `ship-it:task` | type |
-| `ship-it:validated` | status |
-| `ship-it:reviewed` | status |
-| `ship-it:changes-requested` | status |
-
-Create each missing label with its idempotent command:
+Apply at most one type label per issue, plus any applicable status and provenance labels. Create each missing label using:
 
 ```shell
-gh label create "ship-it:map" --description "Feature map of open decisions" --color "5319E7" --force
-gh label create "ship-it:spec" --description "Published specification" --color "5319E7" --force
-gh label create "ship-it:ticket" --description "Vertical build ticket" --color "5319E7" --force
-gh label create "ship-it:bug" --description "Addendum defect ticket" --color "D73A4A" --force
-gh label create "ship-it:research" --description "Decision ticket resolved by reading docs or code" --color "1D76DB" --force
-gh label create "ship-it:prototype" --description "Decision ticket resolved by a throwaway prototype" --color "1D76DB" --force
-gh label create "ship-it:grilling" --description "Decision ticket resolved by asking the user" --color "1D76DB" --force
-gh label create "ship-it:task" --description "Decision ticket resolved by concrete setup work" --color "1D76DB" --force
-gh label create "ship-it:validated" --description "Passed adversarial validation" --color "0E8A16" --force
-gh label create "ship-it:reviewed" --description "Passed independent diff review" --color "0E8A16" --force
-gh label create "ship-it:changes-requested" --description "Unresolved validation or review blockers" --color "D93F0B" --force
+gh label create "<label>" --description "<description>" --color "<color>" --force
 ```
+
+| Label | Kind | Color | Description |
+| :--- | :--- | :--- | :--- |
+| `ship-it:map` | type | `5319E7` | Feature map of open decisions |
+| `ship-it:spec` | type | `5319E7` | Published specification |
+| `ship-it:ticket` | type | `5319E7` | Vertical build ticket |
+| `ship-it:bug` | provenance | `D73A4A` | Addendum defect ticket |
+| `ship-it:research` | type | `1D76DB` | Decision ticket resolved by reading docs or code |
+| `ship-it:prototype` | type | `1D76DB` | Decision ticket resolved by a throwaway prototype |
+| `ship-it:grilling` | type | `1D76DB` | Decision ticket resolved by asking the user |
+| `ship-it:task` | type | `1D76DB` | Decision ticket resolved by concrete setup work |
+| `ship-it:validated` | status | `0E8A16` | Passed adversarial validation |
+| `ship-it:reviewed` | status | `0E8A16` | Passed independent diff review |
+| `ship-it:changes-requested` | status | `D93F0B` | Unresolved validation or review blockers |

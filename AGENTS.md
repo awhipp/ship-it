@@ -52,13 +52,13 @@ Change only by explicit breaking decision.
 **PR checklist** (a PR that changes `skills/ship-it/`):
 
 - [ ] The PR body reports the bytes of each touched file before and after, and these invariant-9 budgets, measured with `wc -c`:
-  - total over every file in `skills/ship-it/` ≤ 70,000
+  - total over every file in `skills/ship-it/` ≤ 75,000
   - `SKILL.md` ≤ 10,000
   - `SKILL.md` + `references/isolation.md` + `references/writing.md` ≤ 25,000
-- [ ] The PR leaves at least 2,000 bytes free under the 70,000-byte total, or includes a cut that achieves it.
+- [ ] The PR leaves at least 2,000 bytes free under the 75,000-byte total, or includes a cut that achieves it.
 - [ ] The PR body lists every removed or merged skill rule with the rule or file that still carries it, or `deleted: <reason>`.
 
-- Tightening any sentence is allowed. A reworded sentence keeps every term, quantifier (such as `exactly`), and source it had. Reviewers judge meaning, not hunk count.
+- Rewording a sentence is allowed only when it remains natural, complete English prose per `skills/ship-it/references/writing.md` and keeps every term, quantifier (such as `exactly`), and source it had. Reclaim byte headroom by deduplicating repeated rules, commands, or tables (`Single source`) or moving phase-specific mechanics out of `SKILL.md` (`Progressive disclosure`)—never by contracting grammar. Reviewers judge meaning and legibility, not hunk count.
 
 ## Authoring standards for `skills/ship-it/`
 
@@ -98,3 +98,4 @@ These authoring-time standards govern how contributors and agents plan, slice, w
 | **Fragile shell snippets** | Bash heredocs (`<<EOF`), unquoted `@me`, unpathed `find`/`rg`, pagers, unbounded `gh` lists, or blind retries. | `--body-file` temp files, `"@me"`, explicit search paths, `--no-pager`, `--limit 100`, and read-back before retry. |
 | **Mechanical prose scripts** | Word counters, sentence-length parsers, or regex tests simulating prose coverage. | Direct qualitative inspection per `writing.md`. |
 | **Skill-folder clutter** | Adding `README.md`, `CHANGELOG.md`, ADRs, or helper scripts inside `skills/ship-it/`. | Root-level governance (`AGENTS.md`, `README.md`) and pure `git` + `gh` workflows. |
+| **Telegraphic compression** | Stripping articles (`the`, `a`) or verbs, replacing prose with `=`, `+`, or `/` shorthand, chaining independent rules with semicolons, or nesting exception parentheticals to shave bytes. | Complete, single-idea English sentences per `writing.md`; reclaim bytes via structural deduplication or progressive disclosure. |
