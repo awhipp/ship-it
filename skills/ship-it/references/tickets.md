@@ -8,7 +8,7 @@ Each ticket gives its slice exact touchpoints and design deltas, and every featu
 ### 1. Read the spec and explore the codebase
 
 Read the validated spec body without comment queries, including `## Decision Register` and `## Deferred to slicing`.
-Fetch `origin/<default-branch>` and inspect it with read-only git commands on explicit paths, leaving local branches and dirty trees untouched.
+Inspect `Base` (the SHA of `origin/<default-branch>`; when `Base` is absent or does not resolve locally, run `git fetch origin <default-branch>`) with read-only git commands on explicit paths, leaving local branches and dirty trees untouched.
 Search for the files, symbols, types, and test suites each slice touches, anchored on the spec's modules and contracts, and look for prefactoring that simplifies later slices.
 When a slice covers an enumerable source set, enumerate every member from the spec and active code.
 
