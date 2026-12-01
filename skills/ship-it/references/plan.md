@@ -135,7 +135,7 @@ List explicitly excluded capabilities.
 When validation applies `ship-it:changes-requested`, edit the spec body directly (`gh issue edit <spec-number> --body-file <file>`). Post no comments and no `## Answers`.
 
 1. **Read**: `gh issue view <spec-number> --json comments --jq '[.comments[] | select(.body | startswith("## Validation: Spec") or startswith("## Answers")) | .body]'`, and take the latest report.
-2. **Resolve**: Limit edits to cited Blockers and settled `## Answers`. Check active-code claims against fetched `origin/<default-branch>`. Leave advisory Warnings alone, since editing them widens later validation.
+2. **Resolve**: Limit edits to cited Blockers and settled `## Answers`. Check active-code claims against `origin/<default-branch>` (fetch per Explore step 2 when no fetch has run this session). Leave advisory Warnings alone, since editing them widens later validation.
    - **Edit**: Apply the minimal fix for the cited contradiction or gap. Route new cross-slice contract fixes to `## Decision Register`.
    - **Defer**: Record slice-local details and caller edge cases under `## Deferred to slicing`, with no prompt.
    - **Descope** or **split scope**: Only after explicit user approval, record the capability under `## Out of scope`, or file a follow-up issue and link it there.
