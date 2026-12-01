@@ -82,7 +82,7 @@ Keep `## Acceptance criteria` self-contained, even where that repeats the spec. 
 
 ## Relationships
 
-Native GitHub links are the only relationship data:
+Native GitHub links hold all relationships:
 
 - **Write on creation**: Run `gh issue create` with `--parent <spec-id>` and `--blocked-by <blocker-ids>` (comma-separated). Read back `gh issue view <n> --json parent,blockedBy`, and add each absent link with `gh issue edit <n> --parent <spec-id> --add-blocked-by <blocker-id>`. Never ignore a failed write.
 - **Read on inspection**: A ticket's blockers are its `blockedBy` numbers, and its dependants are the open tickets whose `blockedBy` names it. Its open direct dependency neighbors are its open blockers and dependants. Evaluate open tickets in ascending number order against the snapshot's closed-ticket set, and stop at the first ticket whose blockers all have `state: "CLOSED"`.
@@ -91,14 +91,14 @@ Native GitHub links are the only relationship data:
 
 When ticket-set validation applies `ship-it:changes-requested` to `<spec>`:
 
-1. **Read**: Take the latest `## Validation: Ticket set` report, `## Answers`, and `## Auto-resolved Decisions` from spec comments, and fetch open tickets once per [writing.md](writing.md#bounded-search-truncation).
-2. **Edit**: Fold settled `## Answers` into open ticket bodies, and resolve every Blocker with surgical body edits. Leave advisory Warnings untouched; editing them strips `ship-it:validated` and widens revalidation.
-   - Post no ticket comments and no `## Answers`, and post one `## Auto-resolved Decisions` comment on `<spec>` for each reversible slice-local default.
-   - On bug tickets, fix root cause, reproduction seam, or criteria. On feature tickets, fix low-level design, create missing slices, and close redundant ones (`gh issue close <n> --reason "not planned"`).
+1. **Read**: Read the latest `## Validation: Ticket set` report, `## Answers`, and `## Auto-resolved Decisions` on `<spec>` via [verify.md](verify.md#comment-cache), and fetch open tickets once per [writing.md](writing.md#bounded-search-truncation).
+2. **Edit**: Fold settled `## Answers` into open ticket bodies and resolve Blockers via surgical body edits. Leave advisory Warnings untouched; editing them strips `ship-it:validated` and widens revalidation.
+   - Post no ticket comments and no `## Answers`; post one `## Auto-resolved Decisions` comment on `<spec>` per reversible slice-local default, invalidating `<spec>` per [verify.md](verify.md#comment-cache).
+   - Bugs: fix root cause, reproduction seam, or criteria. Features: fix low-level design, add missing slices, and close redundant tickets (`gh issue close <n> --reason "not planned"`).
    - Obtain user approval when a change alters scope.
-   - **Consistency sweep**: When an edit changes a term, threshold, symbol home, or shared contract, reconcile every open ticket body in the same pass.
-   - **Checklists**: Keep `## Consolidation checklist` items and their `- [x]` states. On a feature ticket with neither `ship-it:reviewed` nor `ship-it:changes-requested` and a `- [x]` item, keep the box only when a prior `## Review: Ticket` report exists, and reset to `- [ ]` otherwise. Add new members unchecked.
-3. **Labels**: Remove `ship-it:validated` only from edited, created, or split tickets and their open direct dependency neighbors. Retain it on untouched tickets.
+   - **Consistency sweep**: When an edit changes a term, threshold, symbol home, or shared contract, update every open ticket body in the same pass.
+   - **Checklists**: Preserve `## Consolidation checklist` items and `- [x]` states; on feature tickets lacking `ship-it:reviewed` and `ship-it:changes-requested`, reset `- [x]` to `- [ ]` unless a prior `## Review: Ticket` exists. Add new members unchecked.
+3. **Labels**: Strip `ship-it:validated` only from edited, created, or split tickets and open direct dependency neighbors; keep `ship-it:validated` on untouched tickets.
 4. **Clear**: Remove `ship-it:changes-requested` from `<spec>`.
 5. **Continue**: Refresh touched issues and route per `SKILL.md` § 2–3.
 
@@ -112,7 +112,7 @@ The conductor runs this inside Row 9 before dispatching `validate` (`Target: tic
    - A missing or malformed `[<slug>] ` title prefix (`gh issue edit <n> --title ...`).
    - A missing `ship-it:ticket` label (`gh issue edit <n> --add-label "ship-it:ticket"`).
    - A missing parent link (`gh issue edit <n> --parent <spec>`).
-   - A legacy ticket (body has `Part of #<spec>` or `## Blocked by` entries): add each as a native link, then delete those body lines. This is the only body-text relationship read.
+   - Legacy ticket (`Part of #<spec>` or `## Blocked by` in body): add each native link, then delete those body lines (the sole body-text relationship read).
 4. **Invalidate and halt**: Strip `ship-it:validated` from gate-edited tickets and their open direct dependency neighbors ([Relationships](#relationships)), refreshing them in the snapshot (`SKILL.md` § 2). Halt and ask the user when the open blocker graph holds a multi-ticket semantic cycle.
 
 ## Bug preparation
