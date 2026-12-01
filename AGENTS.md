@@ -52,3 +52,17 @@ Change only by explicit breaking decision.
 - [ ] The PR body lists every removed or merged skill rule with the rule or file that still carries it, or `deleted: <reason>`.
 
 - Tightening any sentence is allowed. A reworded sentence keeps every term, quantifier (such as `exactly`), and source it had. Reviewers judge meaning, not hunk count.
+
+## Skill conventions
+
+Conventions change by a minor bump, and the PR reviewer judges each against `skills/ship-it/` changes.
+
+- **Progressive disclosure**: Load a file or section only when the active step needs it. Always-loaded files (`SKILL.md`, `isolation.md`, `writing.md`) hold only rules every run uses.
+- **Single source**: A rule lives in one file; other files cite it by anchor and never restate it. A link from an always-loaded file into a conditional file is a citation only. A PR that adds a cross-file link or load trigger reports the bytes it adds to each role's load.
+- **Packet-local text**: A role-facing sentence names only packet fields, the role's own reference, or repository state, never conductor terms such as "session" or "earlier stage".
+- **Self-contained steps**: Each step states its trigger, action, and exit, and does not rely on an earlier step's implicit state.
+- **Explicit over implied**: Use exact quantifiers, exact refs, and a named fallback. Avoid "appropriate", "as needed", and "etc.".
+- **Testable rules**: State what to do with an observable pass/fail condition; a prohibition names the alternative. Prose never coaches the model ("think carefully", "be thorough").
+- **Deterministic checks stay out of judgment**: Whatever a command can enforce (labels, return schemas, byte budgets) is checked by a command.
+- **Fail loudly**: An unmet precondition returns `failed` or asks a Question. A fallback names its Warning.
+- **Harness-agnostic**: No instruction depends on one harness's tool names.
