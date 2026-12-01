@@ -1,7 +1,6 @@
 # Isolation: who runs each action
 
-Isolation keeps authoring bias out of verification and keeps the conductor's context small.
-The conductor orchestrates without absorbing raw diffs, transcripts, or implementation rationale.
+Isolation keeps authoring bias out of verification and keeps the conductor's context small without absorbing raw diffs, transcripts, or implementation rationale.
 
 ## Pick the tier
 
@@ -22,11 +21,11 @@ Both tiers keep GitHub issues, comments, labels, and branch commits as the sole 
 | Prepare bug | [tickets.md](tickets.md#bug-preparation) | Subagent: `prepare-bug` |
 | Implement ticket | [implement.md](implement.md#implement) | Subagent: `implement` |
 | Rework ticket | [implement.md](implement.md#rework) | Subagent: `rework` |
-| Validate spec or ticket set | [verify.md](verify.md#target-spec) (`Target: spec`), [verify.md](verify.md#target-ticket-set) with [granularity](tickets.md#granularity-thresholds), and [anti-patterns](tickets.md#slicing-anti-patterns) (`Target: ticket-set`) | Subagent: `validate` |
+| Validate spec or ticket set | [verify.md](verify.md#target-spec), [verify.md](verify.md#shared-rules) (`Target: spec`); [verify.md](verify.md#target-ticket-set), [verify.md](verify.md#shared-rules), [granularity](tickets.md#granularity-thresholds), [anti-patterns](tickets.md#slicing-anti-patterns) (`Target: ticket-set`) | Subagent: `validate` |
 | Review ticket | [verify.md](verify.md#target-ticket), [verify.md](verify.md#shared-rules) (`Target: ticket`) | Subagent: `review` |
 | Final review | [verify.md](verify.md#target-final), [verify.md](verify.md#shared-rules) (`Target: final`) | Subagent: `final-review` |
-| Close out | [implement.md#initial-close-out](implement.md#initial-close-out) | Subagent: `close-out` |
-| Sync pull request | [implement.md#pull-request-sync](implement.md#pull-request-sync) | Subagent: `close-out` |
+| Close out | [implement.md](implement.md#close-out), [implement.md](implement.md#initial-close-out) | Subagent: `close-out` |
+| Sync pull request | [implement.md](implement.md#close-out), [implement.md](implement.md#pull-request-sync) | Subagent: `close-out` |
 
 ## Context packets
 
@@ -78,7 +77,7 @@ Delta-audit directive:
 1. Read the prior reports for this gate and the control comments (`## Answers` and `## Auto-resolved Decisions`) from GitHub.
 2. Verify clearance of every prior Blocker and Question.
 3. Restrict new Blockers and `Clarifying Questions` to three classes: uncleared prior findings, defects in text or diffs modified since the prior pass, and factual regressions or contradictions against active code or source requirements.
-4. Keep prior Warnings and belated non-regression notes on unchanged surface non-blocking by recording those findings as advisory Warnings in validation gates, or by classifying those findings as Nits or omitting those notes in review gates. Suppress verbatim repeated Warnings.
+4. Keep prior Warnings and belated non-regression notes on unchanged surface non-blocking: record them as advisory Warnings in validation gates, or classify them as Nits (or omit them) in review gates. Suppress verbatim repeated Warnings.
 5. Honor all prior settled decisions.
 ```
 
@@ -101,6 +100,6 @@ The conductor reads only this block.
 
 Run actions in the current session, except validation or review may run only as the session's first action.
 When the next routing row is validation or review after another action, halt and print `ship-it <slug>` for a fresh session.
-For `decide`, `slice`, `prepare-bug`, and `validate`, `Base` is the SHA of `origin/<default-branch>` from the current session's fetch; run `git fetch origin <default-branch>` first when none has run.
+For `decide`, `slice`, `prepare-bug`, and `validate`, set `Base` from the current session's fetch per [Tier 1](#tier-1-dispatch-packet).
 
-Apply [Delta-audit directive](#delta-audit-directive) directly on first-action verification when `Passes` >= 1 in `## Ship-it State` or when the directive otherwise applies, and read `review`'s fixed point from `## Ship-it State`.
+Apply [Delta-audit directive](#delta-audit-directive) directly on first-action verification when `Passes` >= 1 or when it otherwise applies, and read `review`'s fixed point from `## Ship-it State`.

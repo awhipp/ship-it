@@ -1,7 +1,7 @@
 # Tickets: split a spec into session-sized slices
 
 Break a validated spec into vertical tracer-bullet tickets that serve as the low-level design.
-Each ticket gives exact touchpoints and design deltas; every feature produces at least one.
+Each ticket gives its slice exact touchpoints and design deltas, and every feature produces at least one.
 
 ## Process
 
@@ -20,7 +20,7 @@ When a slice covers an enumerable source set, enumerate every member from the sp
 - Emit `## Consolidation checklist` when `## Acceptance criteria` quantify over an enumerable source set (`every`, `all`, or `each`) without naming every member. List every member. Omit it on other tickets and on `ship-it:bug` tickets.
 - Auto-resolve reversible slice-local defaults supported by active code or the spec, and record each for `## Auto-resolved Decisions`.
 - Batch any irreversible scope, product-behaviour, or architecture Question and return `questions` with `Evidence: None` before creating any ticket.
-- Put verification in every slice. Organize tests by domain seam per the [ticket-naming prohibition](writing.md#ticket-naming-prohibition), or state direct checks per the [ad-hoc test harness prohibition](writing.md#ad-hoc-test-harness-prohibition).
+- Put verification in every slice: organize tests by domain seam or state direct checks per [Universal Testing Standards](writing.md#universal-testing-standards).
 - For mechanical refactors across the codebase, use expand → migrate → contract.
 
 ### 3. Publish in dependency order
@@ -47,11 +47,11 @@ Return `done` with `Issues:` listing all created tickets (`#<n>, ...`) and `Evid
 
 ## Slicing anti-patterns
 
-- **Docs-Tail**: A trailing ticket only for documentation. Bundle docs into the functional ticket to prevent stale or omitted docs apart from behaviour.
-- **Config-Preamble**: A first ticket declaring unused settings or dependencies. Fold config into the first consumer to prevent dead defaults and unused config.
-- **Horizontal Slice**: Separate tickets for data, logic, and interface. Cut vertically through all layers to prevent unintegrated layers blocking verification.
-- **Orphaned Scaffolding**: Empty modules or stubs as a ticket. Create scaffolding in the ticket wiring real callers to prevent dead placeholders and untested seams.
-- **Micro-Refactor**: A rename or cleanup ticket blocking functional work. Absorb cleanup into the touched ticket to prevent review churn without a user-visible seam.
+- **Docs-Tail**: A trailing ticket only for documentation. Bundle docs into the functional ticket so docs never ship stale or omitted.
+- **Config-Preamble**: A first ticket declaring unused settings or dependencies. Fold config into the first consumer so unused defaults never ship.
+- **Horizontal Slice**: Separate tickets for data, logic, and interface. Cut vertically through all layers so unintegrated layers never block verification.
+- **Orphaned Scaffolding**: Empty modules or stubs as a ticket. Create scaffolding in the ticket that wires real callers so stubs never ship untested.
+- **Micro-Refactor**: A rename or cleanup ticket blocking functional work. Absorb cleanup into the touched ticket to avoid review churn without a testable seam.
 
 ## Ticket template
 
@@ -92,13 +92,13 @@ Native GitHub links hold all relationships:
 When ticket-set validation applies `ship-it:changes-requested` to `<spec>`:
 
 1. **Read**: Read the latest `## Validation: Ticket set` report, `## Answers`, and `## Auto-resolved Decisions` on `<spec>` via [verify.md](verify.md#comment-cache), and fetch open tickets once per [writing.md](writing.md#bounded-search-truncation).
-2. **Edit**: Fold settled `## Answers` into open ticket bodies and resolve Blockers via surgical body edits. Leave advisory Warnings untouched; editing them strips `ship-it:validated` and widens revalidation.
-   - Post no ticket comments and no `## Answers`; post one `## Auto-resolved Decisions` comment on `<spec>` per reversible slice-local default, invalidating `<spec>` per [verify.md](verify.md#comment-cache).
-   - Bugs: fix root cause, reproduction seam, or criteria. Features: fix low-level design, add missing slices, and close redundant tickets (`gh issue close <n> --reason "not planned"`).
+2. **Edit**: Fold settled `## Answers` into open ticket bodies and resolve every Blocker with surgical body edits. Leave advisory Warnings untouched, because editing them strips `ship-it:validated` and widens revalidation.
+   - Post no ticket comments and no `## Answers`. Post one `## Auto-resolved Decisions` comment on `<spec>` for each reversible slice-local default, invalidating `<spec>` per [verify.md](verify.md#comment-cache).
+   - On bug tickets, fix the root cause, reproduction seam, or criteria. On feature tickets, fix the low-level design, add missing slices, and close redundant tickets (`gh issue close <n> --reason "not planned"`).
    - Obtain user approval when a change alters scope.
    - **Consistency sweep**: When an edit changes a term, threshold, symbol home, or shared contract, update every open ticket body in the same pass.
-   - **Checklists**: Preserve `## Consolidation checklist` items and `- [x]` states; on feature tickets lacking `ship-it:reviewed` and `ship-it:changes-requested`, reset `- [x]` to `- [ ]` unless a prior `## Review: Ticket` exists. Add new members unchecked.
-3. **Labels**: Strip `ship-it:validated` only from edited, created, or split tickets and open direct dependency neighbors; keep `ship-it:validated` on untouched tickets.
+   - **Checklists**: Preserve `## Consolidation checklist` items and their `- [x]` states. On feature tickets lacking `ship-it:reviewed`, `ship-it:changes-requested`, and any prior `## Review: Ticket` report, reset `- [x]` items to `- [ ]`. Add new members unchecked.
+3. **Labels**: Remove `ship-it:validated` only from edited, created, or split tickets and their open direct dependency neighbors. Keep `ship-it:validated` on untouched tickets.
 4. **Clear**: Remove `ship-it:changes-requested` from `<spec>`.
 5. **Continue**: Refresh touched issues and route per `SKILL.md` § 2–3.
 
@@ -112,7 +112,7 @@ The conductor runs this inside Row 9 before dispatching `validate` (`Target: tic
    - A missing or malformed `[<slug>] ` title prefix (`gh issue edit <n> --title ...`).
    - A missing `ship-it:ticket` label (`gh issue edit <n> --add-label "ship-it:ticket"`).
    - A missing parent link (`gh issue edit <n> --parent <spec>`).
-   - Legacy ticket (`Part of #<spec>` or `## Blocked by` in body): add each native link, then delete those body lines (the sole body-text relationship read).
+   - A legacy ticket (with `Part of #<spec>` or `## Blocked by` in its body): add each native link, then delete those body lines. This is the only body-text relationship read.
 4. **Invalidate and halt**: Strip `ship-it:validated` from gate-edited tickets and their open direct dependency neighbors ([Relationships](#relationships)), refreshing them in the snapshot (`SKILL.md` § 2). Halt and ask the user when the open blocker graph holds a multi-ticket semantic cycle.
 
 ## Bug preparation
@@ -120,7 +120,7 @@ The conductor runs this inside Row 9 before dispatching `validate` (`Target: tic
 Diagnose an open `ship-it:bug` issue lacking `ship-it:ticket`, define a reproduction seam, and format the issue as a bug ticket.
 File bug issues as `[<slug>] <gist>` with `ship-it:bug`.
 
-1. **Investigate**: Read the bug issue, its parent spec, and its `## Answers`. Check out `<branch>` (or `origin/<default-branch>` when it does not exist) and locate the defect by targeted search. When an unwritten product fact blocks diagnosis, post the questions on the bug issue and return `questions` without adding `ship-it:ticket`.
+1. **Investigate**: Read the bug issue, parent spec, and `## Answers`. Check out `<branch>` (or `origin/<default-branch>` if absent) and locate the defect by targeted search. When an unwritten product fact blocks diagnosis, post questions on the bug issue and return `questions` without adding `ship-it:ticket`.
 2. **Reproduce**: Find or verify a targeted test or CLI command that fails reliably before any fix. Discard temporary edits afterward.
 3. **Persist**: Write the body with the template below, run `gh issue edit <n> --body-file <file> --parent <spec-id> --add-label "ship-it:ticket"`, and keep `ship-it:bug` as provenance.
 4. **Return**: `done` with `Evidence: None`.
