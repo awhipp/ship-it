@@ -26,7 +26,7 @@ The conductor closes reviewed tickets.
 
 ## Target: spec
 
-- **Checks**: Contradictions with requirements, settled decisions, invariants, or active code on `origin/<default-branch>` at `Base` (fetch only when it is absent or does not resolve locally, and fall back to local `HEAD` with one Warning when the fetch fails). Boundaries and contracts against active code and the repository's instruction files and ADRs. Source fidelity, traceability, test seams, and altitude.
+- **Checks**: Contradictions with requirements, settled decisions, invariants, or active code on `origin/<default-branch>` at `Base` (fetch only when `Base` is absent or does not resolve locally, and fall back to local `HEAD` with one Warning when the fetch fails). Boundaries and contracts against active code and the repository's instruction files and ADRs. Source fidelity, traceability, test seams, and altitude.
 - **Spec altitude**: Raise Blockers and Questions only where two implementers could disagree on a cross-component boundary, contract, or invariant. Exempt `## Deferred to slicing` unless an entry contradicts requirements, settled decisions, invariants, or code.
 - **Unimplemented requirements**: Treat them as work to build. Raise a Blocker only when the spec misstates existing code.
 - **Pass 2+**: Limit the edit surface to sections cited in the latest report and later `## Answers`.
@@ -35,7 +35,7 @@ The conductor closes reviewed tickets.
 ## Target: ticket-set
 
 - **Checks**:
-  - Contradictions, and every named file, symbol, and caller against active code on `<branch>` or `origin/<default-branch>`.
+  - Contradictions, and every named file, symbol, and caller against active code on `<branch>` (when `<branch>` or `origin/<branch>` resolves locally) or `origin/<default-branch>` at `Base` (fetch only when `Base` is absent or does not resolve locally, and fall back to local `HEAD` with one Warning when the fetch fails).
   - Design completeness: concrete `Touchpoints`, actionable `Design deltas` including sibling-ticket boundaries, and caller edge cases.
   - Altitude: each spec-owned contract cited by `Spec §`, not restated.
   - Traceability: on pass 1, map every spec behaviour, Decision Register entry, and Deferred entry to an open or `COMPLETED` ticket, and flag unrequested work.

@@ -63,7 +63,7 @@ Pass only:
 - **Reference**: The assigned reference file(s) and section anchors, plus [writing.md](writing.md). Treat links to other reference files as citations.
 - **Issues**: Target issue number and parent spec or map number.
 - **Slug** and **Default branch** (read once via `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name`).
-- **Base**: SHA of `origin/<default-branch>` from the session's fetch (`git fetch origin <default-branch>`, run when no fetch has run this session, before the first packet is built). Use Base as-is; fetch only when it is absent or does not resolve locally. `implement.md#implement`, `implement.md#pull-request-sync`, and `verify.md#target-final` fetch per their own steps.
+- **Base**: For `decide`, `slice`, `prepare-bug`, and `validate`, the SHA of `origin/<default-branch>` from the session's fetch (`git fetch origin <default-branch>`, run when no fetch has run this session, before building the first packet that needs `Base`). Inspect `Base` as-is; fetch only when `Base` is absent or does not resolve locally.
 - **Branch**: For every role except `decide` and `slice`.
 - **Fixed point**: Ticket's starting commit from `## Ship-it State`, for `review` only.
 - **Delta audit**: Copy [Delta-audit directive](#delta-audit-directive) verbatim when it applies; omit otherwise.
@@ -101,6 +101,6 @@ The conductor reads only this block.
 
 Run actions in the current session, except validation or review may run only as the session's first action.
 When the next routing row is validation or review after another action, halt and print `ship-it <slug>` for a fresh session.
-Base is the SHA of `origin/<default-branch>` from this session's fetch; run `git fetch origin <default-branch>` first when none has run.
+For `decide`, `slice`, `prepare-bug`, and `validate`, `Base` is the SHA of `origin/<default-branch>` from the current session's fetch; run `git fetch origin <default-branch>` first when none has run.
 
 Apply [Delta-audit directive](#delta-audit-directive) directly on first-action verification when `Passes` >= 1 in `## Ship-it State` or when the directive otherwise applies, and read `review`'s fixed point from `## Ship-it State`.

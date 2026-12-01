@@ -62,16 +62,7 @@ Change only by explicit breaking decision.
 
 ## Authoring standards for `skills/ship-it/`
 
-These govern how contributors and their agents plan, write, and review changes to `skills/ship-it/`. They are not instructions for the skill at run time. The PR reviewer judges each change against them.
 These authoring-time standards govern how contributors and agents plan, slice, write, and review changes to `skills/ship-it/`, not how the skill executes at run time.
-
-- **Progressive disclosure**: Load a file or section only when the active step needs it. Always-loaded files (`SKILL.md`, `isolation.md`, `writing.md`) hold only rules every run uses.
-- **Single source**: A rule lives in one file; other files cite it by anchor and never restate it, except a role's own fallback, which the role carries because it cannot load `isolation.md`. A link from an always-loaded file into a conditional file is a citation only. A PR that adds a cross-file link or load trigger reports the bytes it adds to each role's load (the files its packet names plus the `SKILL.md` load table).
-- **Packet-local text**: A role-facing sentence names only packet fields, the role's own reference, or repository state, never conductor terms such as "session" or "earlier stage".
-- **Self-contained steps**: Each step names its trigger, its action, and the output or next step it routes to, and does not rely on an earlier step's implicit state.
-- **Explicit over implied**: Use exact quantifiers, exact refs, and a named fallback. Replace "appropriate", "as needed", and "etc." with a value, anchor, or named condition.
-- **Testable rules**: State what to do with an observable pass/fail condition; a prohibition names the alternative. Prose never coaches the model ("think carefully", "be thorough").
-- **Deterministic checks stay out of judgment**: Run by command whatever a command can check; name each manual check as manual.
 
 ### Stage enforcement
 
