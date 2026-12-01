@@ -7,7 +7,7 @@
 - **Command-backed Blockers**: Before raising a Blocker on a repository or environment fact, run a read-only command this pass and cite its output.
 - **Pass 1 is complete**: Map every spec behaviour, Decision Register entry, and Deferred entry to the artifact.
 - **Delta-only when directed**: Under the [delta-audit directive](isolation.md#delta-audit-directive), raise nothing outside its scope.
-- **Altitude is a finding class**: `Target: spec` forbids low-level detail (file paths, internal functions, slice flags absent from `## Decision Register`; public contracts and `Reproduction seam` commands exempt). Altitude violations on either target are Blockers, including missing low-level detail under `Target: ticket-set` (no exact touchpoints, bare pointer-only `Design deltas`, criteria that are not self-contained). `Not applicable, because <reason>.` counts as content.
+- **Altitude is a finding class**: `Target: spec` forbids low-level detail (file paths, internal functions, slice flags absent from `## Decision Register`; public contracts and `Reproduction seam` commands exempt). Altitude violations on either target are Blockers, including missing low-level detail under `Target: ticket-set` (no exact touchpoints, bare pointer-only `Design deltas`, non-self-contained criteria). `Not applicable, because <reason>.` counts as content.
 - **Prose**: Local style guides override [Core Rules](writing.md#core-rules); other breaches are validation Warnings and review Nits. Ambiguity, contradictions, [Universal Testing Standards](writing.md#universal-testing-standards), [shell conventions](writing.md#shell-conventions), and [bounded-search truncation](writing.md#bounded-search-truncation) are Blockers.
 - **Reports**: Render populated subsections only, each finding `**<B|W|Q|S|D>-<n>** [<anchor>]: <text>`. Post the report and return its URL in `Evidence:` ([isolation.md](isolation.md#return-schema)). Clean pass-1 validation posts nothing (`Evidence: None`); clean pass 2+ posts only `## Validation: <Spec|Ticket set>` and `**Verdict**: Validated`.
 
@@ -26,7 +26,7 @@ The conductor closes reviewed tickets.
 
 ## Target: spec
 
-- **Checks**: Contradictions with requirements, settled decisions, invariants, or active code on `origin/<default-branch>` at `Base` (fetch only when `Base` is absent or does not resolve locally, and fall back to local `HEAD` with one Warning when the fetch fails). Boundaries and contracts against active code and the repository's instruction files and ADRs. Source fidelity, traceability, test seams, and altitude.
+- **Checks**: Contradictions with requirements, settled decisions, invariants, or active code on `origin/<default-branch>` at `Base` (fetch only when `Base` is absent or unresolvable locally, falling back to local `HEAD` with one Warning when fetch fails). Boundaries and contracts against active code, repository instruction files, and ADRs. Source fidelity, traceability, test seams, and altitude.
 - **Spec altitude**: Raise Blockers and Questions only where two implementers could disagree on a cross-component boundary, contract, or invariant. Exempt `## Deferred to slicing` unless an entry contradicts requirements, settled decisions, invariants, or code.
 - **Unimplemented requirements**: Treat them as work to build. Raise a Blocker only when the spec misstates existing code.
 - **Pass 2+**: Limit the edit surface to sections cited in the latest report and later `## Answers`.
@@ -35,7 +35,7 @@ The conductor closes reviewed tickets.
 ## Target: ticket-set
 
 - **Checks**:
-  - Contradictions, and every named file, symbol, and caller against active code on `<branch>` (when `<branch>` or `origin/<branch>` resolves locally) or `origin/<default-branch>` at `Base` (fetch only when `Base` is absent or does not resolve locally, and fall back to local `HEAD` with one Warning when the fetch fails).
+  - Contradictions, and every named file, symbol, and caller against active code on `<branch>` (when `<branch>` or `origin/<branch>` resolves locally) or `origin/<default-branch>` at `Base` (fetch only when `Base` is absent or unresolvable locally, falling back to local `HEAD` with one Warning when fetch fails).
   - Design completeness: concrete `Touchpoints`, actionable `Design deltas` including sibling-ticket boundaries, and caller edge cases.
   - Altitude: each spec-owned contract cited by `Spec §`, not restated.
   - Traceability: on pass 1, map every spec behaviour, Decision Register entry, and Deferred entry to an open or `COMPLETED` ticket, and flag unrequested work.
@@ -59,7 +59,7 @@ Audit one ticket's diff. Return `failed` when the packet's fixed point is missin
 
 Audit the feature diff after every ticket closes. The fixed point is `git merge-base origin/<default-branch> HEAD`. Read no comments on closed tickets. Return `failed` when the merge-base does not resolve or the diff is empty.
 
-1. Fetch `origin/<default-branch>` and `<branch>`, check out `<branch>`, and survey `git --no-pager diff --stat <merge-base>...HEAD`. On full runs, inspect `<merge-base>..HEAD`. On delta-audit runs, read `<prev-head-sha>` from the latest `## Review: Final` `**Audited**:` line and inspect `<prev-head-sha>..HEAD`, else `<merge-base>..HEAD` when no prior report exists. When `HEAD` is unchanged, check folded edits against `<merge-base>..HEAD`.
+1. Fetch `origin/<default-branch>` and `<branch>`, check out `<branch>`, and survey `git --no-pager diff --stat <merge-base>...HEAD`. Inspect `<merge-base>..HEAD` on full runs; on delta-audit runs, inspect `<prev-head-sha>..HEAD` from the latest `## Review: Final` `**Audited**:` line (else `<merge-base>..HEAD` when no prior report exists). If `HEAD` is unchanged, check folded edits against `<merge-base>..HEAD`.
 2. Run the spec's `## Testing seams` and closed tickets' criteria; missing verification is a Blocker. On delta-audit runs, re-run only changed checks, prior failures, and criteria of tickets closed since the latest `## Review: Final` report (all closed tickets when none exists).
 3. Run [diff axes](#diff-axes), checking across tickets for every observable behaviour and Decision Register entry without dead code or inconsistent names. On delta-audit runs, also verify newly closed tickets, raising only uncleared prior findings, defects in the delta or those tickets, and cross-ticket regressions.
 4. Post `## Review: Final` on `<spec>` with `**Audited**:` spanning the full `<merge-base>..<head-sha>` range, adding `ship-it:reviewed` on `<spec>` when approved.
@@ -73,7 +73,7 @@ Review report: `## Review: <Ticket #n | Final>`, `**Verdict**: Approved | Change
 
 ## Gate control
 
-Conductor only on gate rows; verification roles skip this section.
+Conductor only on gate rows; verification roles skip Gate control.
 
 ### Ship-it State
 
@@ -102,7 +102,7 @@ Before a verification dispatch:
 Name the gate and issue, link its latest report, list unresolved findings and `Questions`, and offer exactly three choices (interactive tool if available, else plain text before ending the turn):
 
 1. **Reply with guidance**: Post `## Answers` on the gate issue, fold into target bodies (spec, open tickets, ticket and spec on contract changes, or open fix-ticket criteria), strip `ship-it:validated` from edited open tickets and open direct dependency neighbors, then re-query and route.
-2. **Apply approval label manually**: Only waiver (`ship-it:validated` on `<spec>` or all open `ticket_set` tickets; `ship-it:reviewed` on `<n>` or `<spec>`). Route again once applied.
+2. **Apply approval label manually**: Only waiver (`ship-it:validated` on `<spec>` or all open `ticket_set` tickets; `ship-it:reviewed` on `<n>` or `<spec>`). Re-query and route once applied.
 3. **Stop**: End the run without changing labels.
 
 ### Verdict cross-check
