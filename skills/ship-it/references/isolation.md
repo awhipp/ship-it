@@ -63,7 +63,7 @@ Pass only:
 - **Reference**: The assigned reference file(s) and section anchors, plus [writing.md](writing.md). Treat links to other reference files as citations.
 - **Issues**: Target issue number and parent spec or map number.
 - **Slug** and **Default branch** (read once via `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name`).
-- **Base**: SHA of `origin/<default-branch>`, from the conductor's one `git fetch origin <default-branch>` per session (reuse the fetch from `plan.md` Explore; fetch before the first dispatch otherwise). Roles inspect it without fetching, and fetch only when Base is absent or does not resolve locally; `implement.md` and Final Review fetch per their own steps.
+- **Base**: SHA of `origin/<default-branch>`, from the conductor's one `git fetch origin <default-branch>` per session (fetch before the first dispatch when none has run). Roles inspect it without fetching, and fetch only when Base is absent or does not resolve locally; `implement.md` and Final Review fetch per their own steps.
 - **Branch**: For every role except `decide` and `slice`.
 - **Fixed point**: Ticket's starting commit from `## Ship-it State`, for `review` only.
 - **Delta audit**: Copy [Delta-audit directive](#delta-audit-directive) verbatim when it applies; omit otherwise.
