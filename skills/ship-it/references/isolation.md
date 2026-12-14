@@ -74,7 +74,7 @@ Pass only:
 - **Delta audit**: Copy [Delta-audit directive](#delta-audit-directive) verbatim when it applies; omit otherwise.
 - **Return block**: The [Return schema](#return-schema) block, with `Verdict:` set to the role's [verdicts](#return-schema) (never the placeholder) and every other line copied verbatim.
 
-The conductor runs `git fetch origin <default-branch> <branch>` once per session, before the first packet that needs `origin/<default-branch>` or `origin/<branch>` and before it records any `Fixed point`. It runs no fetch when a fetch has already run this session. When that command fails, the conductor runs `git fetch origin <default-branch>` alone, and a failure of that second command halts the run.
+The conductor runs `git fetch origin <default-branch> <branch>` once per session, before the first packet that needs `origin/<default-branch>` or `origin/<branch>` and before it records any `Fixed point`. It runs no fetch when a fetch has already run this session. When that command fails, the conductor retries it once. When the retry also fails and its error reports the remote ref `<branch>` as missing, the conductor runs `git fetch origin <default-branch>` alone. Any other retry failure, and any failure of that default-branch-only command, halts the run.
 
 ## Delta-audit directive
 
