@@ -82,13 +82,18 @@ Resolve every Blocker in the latest review of a `ship-it:changes-requested` tick
 
 Never merge the pull request. Both modes read `origin/<default-branch>` and `origin/<branch>` from local refs per the [`Fetch` field](isolation.md#tier-1-dispatch-packet), check out `<branch>`, and query closed tickets (`gh issue list --label "ship-it:ticket" --search "[<slug>] in:title" --state closed --limit 100 --json number,title,labels,stateReason`), checking truncation per [writing.md](writing.md#bounded-search-truncation) and keeping `[<slug>]`-prefixed `COMPLETED` issues.
 
-- **Closing entries**: List completed non-bug tickets as `Closes #<n>` (with title) in the main closing list, and `ship-it:bug` tickets as `- #<n> (<title>) - Closes #<n>` under `### Addendum Bugs`.
+- **Body layout**: The body holds, in order:
+  1. `## Summary`: one to three prose sentences stating what the feature changes, derived from the spec `## Problem` and `## Observable behaviours`. Name no ticket, ticket title, or issue number.
+  2. `## Manual QA`: one numbered step per spec `## Observable behaviours` item that no automated test in the branch diff or the repository test suite covers. Omit the heading when no item qualifies.
+  3. Closing references: `Closes #<spec>` always. Add `Closes #<source>` only when `## Source` names an issue distinct from the spec. Add `Closes #<map>` only when `## Source` names a map whose state is `OPEN`. Add no other `Closes` line.
+  4. The repository checklist, under the template's own headings.
+  5. The marker `<!-- ship-it-synced: <sha> -->` as the final line, where `<sha>` is the 40-character output of `git rev-parse origin/<branch>` from local refs, the pushed head that `headRefOid` reports.
 - **Repository checklist**: Inspect target-repository guidance documents (instruction files, contributing guides, or pull request templates) for pull request checklist requirements and satisfy them dynamically against `origin/<default-branch>..HEAD` without hardcoding repository-specific metrics.
 - **Publish**: Write the body to a temp file and pass it with `--body-file <file>`. After the pull request is created or edited, return `done` with `Evidence: None`.
 
 ### Initial close-out
 
-Run after final review approves. Read the spec body for the title gist, then open the pull request with a body holding the main closing list (all completed non-bug tickets, `Closes #<spec>`, and distinct `Closes #<source>` from `## Source`), `### Addendum Bugs` when completed bug tickets exist, and the repository checklist:
+Run after final review approves. Read the spec body for the title gist, then open the pull request with the body layout in [close-out setup](#close-out-setup):
 
 ```shell
 gh pr create --base <default-branch> --head <branch> --title "[<slug>] <spec gist>" --body-file <file>
@@ -98,7 +103,9 @@ gh pr create --base <default-branch> --head <branch> --title "[<slug>] <spec gis
 
 Edit only the `OPEN` pull request body. Never match tickets from commit messages or merge. After the [close-out setup](#close-out-setup):
 
-1. Query `gh pr list --head "<branch>" --state open --json number,body,url`. When no `OPEN` pull request exists, return `failed` with `Evidence: None`.
-2. Select the completed closed tickets lacking `Closes #<n>` (not followed by another digit) in the pull request body (`unsynced_tickets`). When `unsynced_tickets` is empty, return `failed` with `Evidence: None`.
-3. Preserve all other body text, and append the missing closing entries, creating `### Addendum Bugs` when absent.
-4. Satisfy the repository checklist, write the updated body to a temp file, and run `gh pr edit <pr> --body-file <file>`.
+`stale_pr_body` holds when the body has no `<!-- ship-it-synced: ... -->` marker or when the marker SHA differs from `headRefOid`.
+
+1. Query `gh pr list --head "<branch>" --state open --limit 100 --json number,body,url,headRefOid`, checking truncation per [writing.md](writing.md#bounded-search-truncation). When no `OPEN` pull request exists, return `failed` with `Evidence: None`.
+2. When `stale_pr_body` does not hold, return `failed` with `Evidence: None`.
+3. Regenerate the Summary, Manual QA, closing references, and marker from the current spec, closed tickets, and branch diff. Preserve text outside those sections. When the marker is absent, regenerate the whole body. Never append closed tickets.
+4. Satisfy the repository checklist, write the body to a temp file, and run `gh pr edit <pr> --body-file <file>`. Delete the file once `gh` completes.
