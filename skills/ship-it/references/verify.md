@@ -50,7 +50,7 @@ The conductor closes reviewed tickets.
 
 Audit one ticket's diff. Return `failed` when the packet's fixed point is missing or unresolvable, or when `<fixed-point>...HEAD` is empty.
 
-1. Read `origin/<branch>` from local refs per the `Fetch` field, check out `<branch>`, and survey `git --no-pager diff --stat <fixed-point>...HEAD` (inspecting the [delta range](#diff-axes) on pass 2+).
+1. Read `origin/<branch>` from local refs per the [`Fetch` field](isolation.md#tier-1-dispatch-packet), check out `<branch>`, and survey `git --no-pager diff --stat <fixed-point>...HEAD` (inspecting the [delta range](#diff-axes) on pass 2+).
 2. Check verification evidence in `## Handoff` and `## Rework`. Missing evidence is a Blocker.
 3. Run [diff axes](#diff-axes), touched-module suites, named edge cases, and external caller sweeps when a signature or shared contract changes.
 4. Verify all `- [ ]` items and any `- [x]` regressions in `## Consolidation checklist` (failures are `### Spec` Blockers), and never approve with unchecked items. Toggle verified items once (`gh issue edit <n> --body-file <file>`).
@@ -60,7 +60,7 @@ Audit one ticket's diff. Return `failed` when the packet's fixed point is missin
 
 Audit the feature diff after every ticket closes. The fixed point is `git merge-base origin/<default-branch> HEAD`. Read no comments on closed tickets. Return `failed` if the merge-base fails or the diff is empty.
 
-1. Read `origin/<default-branch>` and `origin/<branch>` from local refs per the `Fetch` field, check out `<branch>`, and survey `git --no-pager diff --stat <merge-base>...HEAD`. Inspect `<merge-base>..HEAD` on full runs, or the [delta range](#diff-axes) on delta-audit runs.
+1. Read `origin/<default-branch>` and `origin/<branch>` from local refs per the [`Fetch` field](isolation.md#tier-1-dispatch-packet), check out `<branch>`, and survey `git --no-pager diff --stat <merge-base>...HEAD`. Inspect `<merge-base>..HEAD` on full runs, or the [delta range](#diff-axes) on delta-audit runs.
 2. Run the spec's `## Testing seams` and closed tickets' criteria (missing verification is a Blocker). On delta-audit runs, re-run only changed checks, prior failures, and criteria of tickets closed since the latest `## Review: Final` report (all closed tickets when none exists).
 3. Run [diff axes](#diff-axes), checking across tickets for every observable behaviour and Decision Register entry without dead code or naming drift. On delta-audit runs, also verify newly closed tickets, raising only uncleared prior findings, defects in the delta or those tickets, and cross-ticket regressions per the [delta-audit directive](isolation.md#delta-audit-directive).
 4. Post `## Review: Final` on `<spec>` with `**Audited**:` spanning the full `<merge-base>..<head-sha>`, adding `ship-it:reviewed` to `<spec>` when approved.

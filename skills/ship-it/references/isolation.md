@@ -63,14 +63,18 @@ Pass only:
 - **Reference**: The assigned reference file(s) and section anchors, plus [writing.md](writing.md). Treat links to other reference files as citations.
 - **Issues**: Target issue number and parent spec or map number.
 - **Slug** and **Default branch** (read once via `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name`).
-- **Base**: For `decide`, `slice`, `prepare-bug`, and `validate`, the SHA of `origin/<default-branch>` from the session fetch described below. Inspect `Base` as-is.
+- **Base**: For `decide`, `slice`, `prepare-bug`, and `validate`, the SHA of `origin/<default-branch>` from the [session fetch](#tier-1-dispatch-packet) paragraph. Inspect `Base` as-is.
 - **Branch**: For every role except `decide` and `slice`.
-- **Fetch**: For `implement`, `rework`, `review`, `final-review`, and `close-out`, the role runs no fetch and no remote ref query, and reads `origin/<default-branch>` and `origin/<branch>` from local refs. The role returns `failed` naming the ref when `origin/<branch>` does not resolve, except `implement`, which treats an unresolved `origin/<branch>` as an absent branch and creates it from `origin/<default-branch>`. For `decide`, `slice`, `prepare-bug`, and `validate`, the only permitted fetch is the default-branch fallback of the session fetch, run when `Base` does not resolve locally.
+- **Fetch**: For `implement`, `rework`, `review`, `final-review`, and `close-out`, the role runs no `git fetch` and no remote ref query.
+  The role reads `origin/<default-branch>` and `origin/<branch>` from local refs.
+  When `origin/<branch>` does not resolve, the role returns `failed` naming the ref.
+  `implement` is the exception: it treats an unresolved `origin/<branch>` as an absent branch and creates it from `origin/<default-branch>`.
+  For `decide`, `slice`, `prepare-bug`, and `validate`, the only permitted fetch is the default-branch fetch that runs when `Base` does not resolve locally.
 - **Fixed point**: Ticket's starting commit from `## Ship-it State`, for `review` only.
 - **Delta audit**: Copy [Delta-audit directive](#delta-audit-directive) verbatim when it applies; omit otherwise.
 - **Return block**: The [Return schema](#return-schema) block, with `Verdict:` set to the role's [verdicts](#return-schema) (never the placeholder) and every other line copied verbatim.
 
-The conductor runs `git fetch origin <default-branch> <branch>` once per session, before the first packet that needs `origin/<default-branch>` or `origin/<branch>`. It runs no fetch when a fetch has already run this session. When that command fails, the conductor runs `git fetch origin <default-branch>` alone, and a failure of that second command halts the run.
+The conductor runs `git fetch origin <default-branch> <branch>` once per session, before the first packet that needs `origin/<default-branch>` or `origin/<branch>` and before it records any `Fixed point`. It runs no fetch when a fetch has already run this session. When that command fails, the conductor runs `git fetch origin <default-branch>` alone, and a failure of that second command halts the run.
 
 ## Delta-audit directive
 
