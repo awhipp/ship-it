@@ -85,9 +85,9 @@ Never merge the pull request. Both modes read `origin/<default-branch>` and `ori
 - **Body layout**: The body holds, in order:
   1. `## Summary`: one to three prose sentences stating what the feature changes, derived from the spec `## Problem` and `## Observable behaviours`. Name no ticket, ticket title, or issue number.
   2. `## Manual QA`: one numbered step per spec `## Observable behaviours` item that no automated test in the branch diff or the repository test suite covers. Omit the heading when no item qualifies.
-  3. Closing lines: `Closes #<spec>` always. Add `Closes #<source>` only when `## Source` names an issue distinct from the spec. Add `Closes #<map>` only when `## Source` names a map whose state is `OPEN`. Add no other `Closes` line.
+  3. Closing references: `Closes #<spec>` always. Add `Closes #<source>` only when `## Source` names an issue distinct from the spec. Add `Closes #<map>` only when `## Source` names a map whose state is `OPEN`. Add no other `Closes` line.
   4. The repository checklist, under the template's own headings.
-  5. The marker `<!-- ship-it-synced: <sha> -->` as the final line, where `<sha>` is the 40-character output of `git rev-parse HEAD` after checkout of `<branch>`.
+  5. The marker `<!-- ship-it-synced: <sha> -->` as the final line, where `<sha>` is the 40-character output of `git rev-parse origin/<branch>` after fetching `origin/<branch>`, the pushed head that `headRefOid` reports.
 - **Repository checklist**: Inspect target-repository guidance documents (instruction files, contributing guides, or pull request templates) for pull request checklist requirements and satisfy them dynamically against `origin/<default-branch>..HEAD` without hardcoding repository-specific metrics.
 - **Publish**: Write the body to a temp file and pass it with `--body-file <file>`. After the pull request is created or edited, return `done` with `Evidence: None`.
 
@@ -107,5 +107,5 @@ Edit only the `OPEN` pull request body. Never match tickets from commit messages
 
 1. Query `gh pr list --head "<branch>" --state open --limit 100 --json number,body,url,headRefOid`, checking truncation per [writing.md](writing.md#bounded-search-truncation). When no `OPEN` pull request exists, return `failed` with `Evidence: None`.
 2. When `stale_pr_body` does not hold, return `failed` with `Evidence: None`.
-3. Regenerate the Summary, Manual QA, closing lines, and marker from the current spec, closed tickets, and branch diff. Preserve text outside those sections. When the marker is absent, regenerate the whole body. Never append closed tickets.
+3. Regenerate the Summary, Manual QA, closing references, and marker from the current spec, closed tickets, and branch diff. Preserve text outside those sections. When the marker is absent, regenerate the whole body. Never append closed tickets.
 4. Satisfy the repository checklist, write the body to a temp file, and run `gh pr edit <pr> --body-file <file>`. Delete the file once `gh` completes.
