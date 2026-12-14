@@ -69,7 +69,7 @@ Make a ticket of every question with clear phrasing now, even when blocked. Park
 
 #### Subagent execution
 
-`decide` reads only the ticket body, its `## Answers`, and the map body. It closes the ticket with `--comment "<decision and rationale>"` and returns `done` with `Evidence: None`, or posts multi-line findings (`gh issue comment <n> --body-file <file>`), closes, and returns `done` with `Evidence: <comment-url>`. When blocked on the user, `decide` leaves the ticket open and returns `questions`.
+`decide` reads only the ticket body, its `## Answers`, the map body, and the repository at `Base`. Per the [`Fetch` field](isolation.md#tier-1-dispatch-packet), `decide` runs no `git fetch` or remote ref query and reads `Base` strictly from local refs. When `Base` does not resolve locally, `decide` returns `failed` naming `Base` (or `origin/<default-branch>` when `Base` is absent). `decide` closes the ticket with `--comment "<decision and rationale>"` and returns `done` with `Evidence: None`, or posts multi-line findings (`gh issue comment <n> --body-file <file>`), closes, and returns `done` with `Evidence: <comment-url>`. When blocked on the user, `decide` leaves the ticket open and returns `questions`.
 
 ## Spec
 
@@ -78,7 +78,7 @@ Publish settled decisions as a high-level design for every ticket and review. Th
 ### Spec process
 
 1. **Gather context**: With a map, read its body and copy `Request`, `Branch`, and every `## Out of scope` entry. Otherwise use the confirmed `Request` from intake. When an issue sourced the request, read its body (or its `## Original request` comment after in-place adoption) for original wording. The confirmed `Request` governs where they differ.
-2. **Explore**: Run `git fetch origin <default-branch>` if no fetch has run this session, then inspect `origin/<default-branch>` with read-only git commands on explicit paths, leaving local branches untouched. Warn when local `HEAD` diverges. Identify affected modules, contracts, and invariants via search and ADRs.
+2. **Explore**: Follow the default-branch-only mode of [Session fetch](isolation.md#session-fetch), then inspect `origin/<default-branch>` with read-only git commands on explicit paths, leaving local branches untouched. Warn when local `HEAD` diverges. Identify affected modules, contracts, and invariants via search and ADRs.
 3. **Define test seams**: Prefer high-level seams in existing runners, or direct checks per the [ad-hoc test harness prohibition](writing.md#ad-hoc-test-harness-prohibition). Confirm them with the user before drafting.
 4. **Draft** with the [template](#spec-template) and [writing.md](writing.md). Warn (advisory) when the draft spans unrelated subsystems with no shared runtime contract. Obtain explicit user approval before creating the issue.
 5. **Publish**: From `ship-it #<n>` without a map, run [source-issue adoption](#source-issue-adoption) with title `[<slug>] Spec: <gist>`, label `ship-it:spec`, and no Notes bullet. Otherwise leave `#<n>` untouched and run `gh issue create --title "[<slug>] Spec: <gist>" --body-file <file> --label "ship-it:spec"`.
@@ -135,7 +135,7 @@ List explicitly excluded capabilities.
 When validation applies `ship-it:changes-requested`, edit the spec body directly (`gh issue edit <spec-number> --body-file <file>`) without posting comments or `## Answers`.
 
 1. **Read**: Read the latest `## Validation: Spec` report and `## Answers` from `<spec-number>` via [verify.md](verify.md#comment-cache).
-2. **Resolve**: Limit edits to cited Blockers and settled `## Answers`. Check active-code claims against `origin/<default-branch>` (fetch per Explore step 2 if no fetch has run this session). Leave advisory Warnings alone, since editing them widens later validation.
+2. **Resolve**: Limit edits to cited Blockers and settled `## Answers`. Follow the default-branch-only mode of [Session fetch](isolation.md#session-fetch), then check active-code claims against `origin/<default-branch>`. Leave advisory Warnings alone, since editing them widens later validation.
    - **Edit**: Apply the minimal fix for each cited contradiction or gap. Route new cross-slice contract fixes to `## Decision Register`.
    - **Defer**: Record slice-local details and caller edge cases under `## Deferred to slicing`, without prompting.
    - **Descope** or **split scope**: Only after explicit user approval, record the capability under `## Out of scope` or file and link a follow-up issue.
