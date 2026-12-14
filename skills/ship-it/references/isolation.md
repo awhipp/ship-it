@@ -69,7 +69,7 @@ Pass only:
   The role reads `origin/<default-branch>` and `origin/<branch>` from local refs.
   When `origin/<branch>` does not resolve, the role returns `failed` naming the ref.
   `implement` is the exception: it treats an unresolved `origin/<branch>` as an absent branch and creates it from `origin/<default-branch>`.
-  For `decide`, `slice`, `prepare-bug`, and `validate`, the only permitted fetch is the default-branch fetch that runs when `Base` does not resolve locally.
+  For `decide`, `slice`, `prepare-bug`, and `validate`, the only permitted fetch is `git fetch origin <default-branch>`, run when `Base` does not resolve locally.
 - **Fixed point**: Ticket's starting commit from `## Ship-it State`, for `review` only.
 - **Delta audit**: Copy [Delta-audit directive](#delta-audit-directive) verbatim when it applies; omit otherwise.
 - **Return block**: The [Return schema](#return-schema) block, with `Verdict:` set to the role's [verdicts](#return-schema) (never the placeholder) and every other line copied verbatim.
