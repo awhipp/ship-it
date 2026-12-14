@@ -87,7 +87,7 @@ Never merge the pull request. Both modes read `origin/<default-branch>` and `ori
   2. `## Manual QA`: one numbered step per spec `## Observable behaviours` item that no automated test in the branch diff or the repository test suite covers. Omit the heading when no item qualifies.
   3. Closing references: `Closes #<spec>` always. Add `Closes #<source>` only when `## Source` names an issue distinct from the spec. Add `Closes #<map>` only when `## Source` names a map whose state is `OPEN`. Add no other `Closes` line.
   4. The repository checklist, under the template's own headings.
-  5. The marker `<!-- ship-it-synced: <sha> -->` as the final line, where `<sha>` is the 40-character output of `git rev-parse origin/<branch>` after fetching `origin/<branch>`, the pushed head that `headRefOid` reports.
+  5. The marker `<!-- ship-it-synced: <sha> -->` as the final line, where `<sha>` is the 40-character output of `git rev-parse origin/<branch>` from local refs, the pushed head that `headRefOid` reports.
 - **Repository checklist**: Inspect target-repository guidance documents (instruction files, contributing guides, or pull request templates) for pull request checklist requirements and satisfy them dynamically against `origin/<default-branch>..HEAD` without hardcoding repository-specific metrics.
 - **Publish**: Write the body to a temp file and pass it with `--body-file <file>`. After the pull request is created or edited, return `done` with `Evidence: None`.
 
