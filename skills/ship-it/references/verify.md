@@ -5,7 +5,7 @@
 - **Read-only**: Never edit the artifact under audit, except named checklist toggles.
 - **Zero assumption**: Record a Question when an omitted requirement fact blocks judgment. Never infer intent or assume edge-case safety.
 - **Command-backed Blockers**: Before raising a Blocker on a repository or environment fact, run a read-only command this pass and cite its output.
-- **Base ref**: When inspecting `origin/<default-branch>` at `Base`, fetch it only when `Base` is absent or unresolvable locally, falling back to local `HEAD` with one Warning if the fetch fails.
+- **Base ref**: Per the [`Fetch` field](isolation.md#tier-1-dispatch-packet), run no `git fetch` or remote ref query and read `Base` strictly from local refs. Return `failed` naming `Base` (or `origin/<default-branch>` when `Base` is absent) if `Base` does not resolve locally.
 - **Pass 1 is complete**: Map every spec behaviour, Decision Register entry, and Deferred entry to the artifact.
 - **Delta-only when directed**: Under the [delta-audit directive](isolation.md#delta-audit-directive), raise nothing outside its scope.
 - **Altitude**: `Target: spec` forbids low-level detail (file paths, internal functions, and slice flags outside `## Decision Register`; public contracts and `Reproduction seam` commands are exempt). Altitude violations on either target are Blockers, including missing `Target: ticket-set` detail (absent exact touchpoints, pointer-only `Design deltas`, or non-self-contained criteria). `Not applicable, because <reason>.` counts as content.

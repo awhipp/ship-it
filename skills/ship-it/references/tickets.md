@@ -8,7 +8,7 @@ Each ticket gives its slice exact touchpoints and design deltas, and every featu
 ### 1. Read the spec and explore the codebase
 
 Read the validated spec body without comment queries, including `## Decision Register` and `## Deferred to slicing`.
-Inspect `Base` (the SHA of `origin/<default-branch>`; when `Base` is absent or does not resolve locally, run `git fetch origin <default-branch>`) with read-only git commands on explicit paths, leaving local branches and dirty trees untouched.
+Per the [`Fetch` field](isolation.md#tier-1-dispatch-packet), run no `git fetch` or remote ref query and read `Base` (the SHA of `origin/<default-branch>`) strictly from local refs. Return `failed` naming `Base` (or `origin/<default-branch>` when `Base` is absent) if `Base` does not resolve locally. Inspect `Base` with read-only git commands on explicit paths, leaving local branches and dirty trees untouched.
 Search for the files, symbols, types, and test suites each slice touches, anchored on the spec's modules and contracts, and look for prefactoring that simplifies later slices.
 When a slice covers an enumerable source set, enumerate every member from the spec and active code.
 
@@ -120,7 +120,7 @@ The conductor runs this inside Row 9 before dispatching `validate` (`Target: tic
 Diagnose an open `ship-it:bug` issue lacking `ship-it:ticket`, define a reproduction seam, and format the issue as a bug ticket.
 File bug issues as `[<slug>] <gist>` with `ship-it:bug`.
 
-1. **Investigate**: Read the bug issue, its parent spec, and its `## Answers`. Check out `<branch>` (or `origin/<default-branch>` when it does not exist) and locate the defect by targeted search. When an unwritten product fact blocks diagnosis, post the questions on the bug issue and return `questions` without adding `ship-it:ticket`.
+1. **Investigate**: Read the bug issue, its parent spec, and its `## Answers`. Per the [`Fetch` field](isolation.md#tier-1-dispatch-packet), run no `git fetch` or remote ref query and read `Base` and `<branch>` strictly from local refs. Return `failed` naming `Base` (or `origin/<default-branch>` when `Base` is absent) if `Base` does not resolve locally. Check out `<branch>` when `<branch>` resolves locally, or `Base` when `<branch>` does not exist, and locate the defect by targeted search. When an unwritten product fact blocks diagnosis, post the questions on the bug issue and return `questions` without adding `ship-it:ticket`.
 2. **Reproduce**: Find or verify a targeted test or CLI command that fails reliably before any fix. Discard temporary edits afterward.
 3. **Persist**: Write the body with the template below, run `gh issue edit <n> --body-file <file> --parent <spec-id> --add-label "ship-it:ticket"`, and keep `ship-it:bug` as provenance.
 4. **Return**: `done` with `Evidence: None`.
