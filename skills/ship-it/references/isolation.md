@@ -63,11 +63,14 @@ Pass only:
 - **Reference**: The assigned reference file(s) and section anchors, plus [writing.md](writing.md). Treat links to other reference files as citations.
 - **Issues**: Target issue number and parent spec or map number.
 - **Slug** and **Default branch** (read once via `gh repo view --json defaultBranchRef --jq .defaultBranchRef.name`).
-- **Base**: For `decide`, `slice`, `prepare-bug`, and `validate`, the SHA of `origin/<default-branch>` from the session's fetch (`git fetch origin <default-branch>`, run when no fetch has run this session, before building the first packet that needs `Base`). Inspect `Base` as-is; fetch only when `Base` is absent or does not resolve locally.
+- **Base**: For `decide`, `slice`, `prepare-bug`, and `validate`, the SHA of `origin/<default-branch>` from the session fetch described below. Inspect `Base` as-is.
 - **Branch**: For every role except `decide` and `slice`.
+- **Fetch**: For `implement`, `rework`, `review`, `final-review`, and `close-out`, the role runs no fetch and no remote ref query, and reads `origin/<default-branch>` and `origin/<branch>` from local refs. The role returns `failed` naming the ref when `origin/<branch>` does not resolve, except `implement`, which treats an unresolved `origin/<branch>` as an absent branch and creates it from `origin/<default-branch>`. For `decide`, `slice`, `prepare-bug`, and `validate`, the only permitted fetch is the default-branch fallback of the session fetch, run when `Base` does not resolve locally.
 - **Fixed point**: Ticket's starting commit from `## Ship-it State`, for `review` only.
 - **Delta audit**: Copy [Delta-audit directive](#delta-audit-directive) verbatim when it applies; omit otherwise.
 - **Return block**: The [Return schema](#return-schema) block, with `Verdict:` set to the role's [verdicts](#return-schema) (never the placeholder) and every other line copied verbatim.
+
+The conductor runs `git fetch origin <default-branch> <branch>` once per session, before the first packet that needs `origin/<default-branch>` or `origin/<branch>`. It runs no fetch when a fetch has already run this session. When that command fails, the conductor runs `git fetch origin <default-branch>` alone, and a failure of that second command halts the run.
 
 ## Delta-audit directive
 
@@ -101,6 +104,6 @@ The conductor reads only this block.
 
 Run actions in the current session, except validation or review may run only as the session's first action.
 When the next routing row is validation or review after another action, halt and print `ship-it <slug>` for a fresh session.
-For `decide`, `slice`, `prepare-bug`, and `validate`, `Base` is the SHA of `origin/<default-branch>` from the current session's fetch. Run `git fetch origin <default-branch>` first when no fetch has run this session, as [Tier 1](#tier-1-dispatch-packet) does.
+Apply the session fetch and the `Fetch` field rules from [Tier 1](#tier-1-dispatch-packet) to every role. For `decide`, `slice`, `prepare-bug`, and `validate`, `Base` is the SHA of `origin/<default-branch>` from that session fetch.
 
 Apply [Delta-audit directive](#delta-audit-directive) directly on first-action verification when `Passes` >= 1 in `## Ship-it State` or when the directive otherwise applies, and read `review`'s fixed point from `## Ship-it State`.

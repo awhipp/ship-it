@@ -50,7 +50,7 @@ The conductor closes reviewed tickets.
 
 Audit one ticket's diff. Return `failed` when the packet's fixed point is missing or unresolvable, or when `<fixed-point>...HEAD` is empty.
 
-1. Fetch and check out `<branch>`, and survey `git --no-pager diff --stat <fixed-point>...HEAD` (inspecting the [delta range](#diff-axes) on pass 2+).
+1. Read `origin/<branch>` from local refs per the `Fetch` field, check out `<branch>`, and survey `git --no-pager diff --stat <fixed-point>...HEAD` (inspecting the [delta range](#diff-axes) on pass 2+).
 2. Check verification evidence in `## Handoff` and `## Rework`. Missing evidence is a Blocker.
 3. Run [diff axes](#diff-axes), touched-module suites, named edge cases, and external caller sweeps when a signature or shared contract changes.
 4. Verify all `- [ ]` items and any `- [x]` regressions in `## Consolidation checklist` (failures are `### Spec` Blockers), and never approve with unchecked items. Toggle verified items once (`gh issue edit <n> --body-file <file>`).
@@ -60,7 +60,7 @@ Audit one ticket's diff. Return `failed` when the packet's fixed point is missin
 
 Audit the feature diff after every ticket closes. The fixed point is `git merge-base origin/<default-branch> HEAD`. Read no comments on closed tickets. Return `failed` if the merge-base fails or the diff is empty.
 
-1. Fetch `origin/<default-branch>` and `<branch>`, check out `<branch>`, and survey `git --no-pager diff --stat <merge-base>...HEAD`. Inspect `<merge-base>..HEAD` on full runs, or the [delta range](#diff-axes) on delta-audit runs.
+1. Read `origin/<default-branch>` and `origin/<branch>` from local refs per the `Fetch` field, check out `<branch>`, and survey `git --no-pager diff --stat <merge-base>...HEAD`. Inspect `<merge-base>..HEAD` on full runs, or the [delta range](#diff-axes) on delta-audit runs.
 2. Run the spec's `## Testing seams` and closed tickets' criteria (missing verification is a Blocker). On delta-audit runs, re-run only changed checks, prior failures, and criteria of tickets closed since the latest `## Review: Final` report (all closed tickets when none exists).
 3. Run [diff axes](#diff-axes), checking across tickets for every observable behaviour and Decision Register entry without dead code or naming drift. On delta-audit runs, also verify newly closed tickets, raising only uncleared prior findings, defects in the delta or those tickets, and cross-ticket regressions per the [delta-audit directive](isolation.md#delta-audit-directive).
 4. Post `## Review: Final` on `<spec>` with `**Audited**:` spanning the full `<merge-base>..<head-sha>`, adding `ship-it:reviewed` to `<spec>` when approved.
@@ -93,7 +93,7 @@ Only the conductor writes `## Ship-it State` (one comment on `<spec>`). No routi
 - **Contents**: Two tables starting at 0: gate rows `spec-validation`, `ticket-set-validation`, and `final-review` (`Passes`, `Non-approved`), and ticket rows `#<n>` (`Fixed point`, `Handed off` as `yes` or `no`, `Passes`, `Non-approved`).
 - **Writes**: Create via `gh issue comment` (save URL), edit via `gh api -X PATCH "repos/{owner}/{repo}/issues/comments/<id>" -F body=@<file>` (`<id>` ends `url`), delete the temp file, and update [Comment cache](#comment-cache) in place. Update only when:
   - **Verdict passes cross-check**: Increment `Passes` by 1, and add 1 to `Non-approved` on `changes-requested` or `questions`. `approved` zeroes both counts for that gate, starting the next cycle at pass 1.
-  - **Ticket handed off**: Before `implement` lacking `Fixed point`, record the SHA from `git ls-remote origin refs/heads/<branch>` (or `git rev-parse origin/<default-branch>` when absent), and set `Handed off` to `yes` on `implement` `done`.
+  - **Ticket handed off**: Before `implement` lacking `Fixed point`, record the SHA from `git rev-parse origin/<branch>` (or `git rev-parse origin/<default-branch>` when absent), and set `Handed off` to `yes` on `implement` `done`.
   - **Human gate reset** (cap halt choice 1): Set `Non-approved` to 0 while keeping `Passes` so later passes stay delta-only.
 - **Missing comment**: Create with zero counts and report at the next halt. Halt and ask if a ticket under review lacks `Fixed point`.
 - **Labels win**: A gate carrying its approval label is closed regardless of counts.

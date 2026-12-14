@@ -19,7 +19,7 @@ The ticket body, its spec body (`gh issue view <n> --json body --jq .body`), and
 
 #### 1. Branch and settled decisions
 
-1. Fetch `origin/<default-branch>` and `origin/<branch>` (when present on origin). Check out `<branch>` when it exists on origin; otherwise create it from `origin/<default-branch>` and push it (`git push -u origin <branch>`).
+1. Read `origin/<default-branch>` and `origin/<branch>` from local refs per the `Fetch` field. Check out `<branch>` when `origin/<branch>` resolves; otherwise create it from `origin/<default-branch>` and push it (`git push -u origin <branch>`).
 2. Fetch `## Answers` once via `gh issue view <n> --json comments --jq '[.comments[] | select(.body | startswith("## Answers")) | .body]'`. Fold settled decisions from the latest comment into the ticket body by surgical edit before coding (and the spec body on shared-contract changes).
 
 Only `review` toggles `## Consolidation checklist` boxes after verification; keep every `- [ ]` untouched.
@@ -80,7 +80,7 @@ Resolve every Blocker in the latest review of a `ship-it:changes-requested` tick
 
 ### Close-out setup
 
-Never merge the pull request. Both modes fetch `origin/<default-branch>` and `origin/<branch>`, check out `<branch>`, and query closed tickets (`gh issue list --label "ship-it:ticket" --search "[<slug>] in:title" --state closed --limit 100 --json number,title,labels,stateReason`), checking truncation per [writing.md](writing.md#bounded-search-truncation) and keeping `[<slug>]`-prefixed `COMPLETED` issues.
+Never merge the pull request. Both modes read `origin/<default-branch>` and `origin/<branch>` from local refs per the `Fetch` field, check out `<branch>`, and query closed tickets (`gh issue list --label "ship-it:ticket" --search "[<slug>] in:title" --state closed --limit 100 --json number,title,labels,stateReason`), checking truncation per [writing.md](writing.md#bounded-search-truncation) and keeping `[<slug>]`-prefixed `COMPLETED` issues.
 
 - **Closing entries**: List completed non-bug tickets as `Closes #<n>` (with title) in the main closing list, and `ship-it:bug` tickets as `- #<n> (<title>) - Closes #<n>` under `### Addendum Bugs`.
 - **Repository checklist**: Inspect target-repository guidance documents (instruction files, contributing guides, or pull request templates) for pull request checklist requirements and satisfy them dynamically against `origin/<default-branch>..HEAD` without hardcoding repository-specific metrics.
