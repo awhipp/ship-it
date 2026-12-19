@@ -5,7 +5,7 @@
 - **Read-only**: Never edit the artifact under audit, except named checklist toggles.
 - **Zero assumption**: Record a Question when an omitted requirement fact blocks judgment. Never infer intent or assume edge-case safety.
 - **Command-backed Blockers**: Before raising a Blocker on a repository or environment fact, run a read-only command this pass and cite its output.
-- **Base ref**: Per the [`Fetch` field](isolation.md#tier-1-dispatch-packet), run no `git fetch` or remote ref query and read `Base` strictly from local refs. Return `failed` naming `Base` (or `origin/<default-branch>` when `Base` is absent) if `Base` does not resolve locally.
+- **Base ref**: Read `Base` per the [`Fetch` field](isolation.md#tier-1-dispatch-packet).
 - **Pass 1 is complete**: Map every spec behaviour, Decision Register entry, and Deferred entry to the artifact.
 - **Delta-only when directed**: Under the [delta-audit directive](isolation.md#delta-audit-directive), raise nothing outside its scope.
 - **Altitude**: `Target: spec` forbids low-level detail (file paths, internal functions, and slice flags outside `## Decision Register`; public contracts and `Reproduction seam` commands are exempt). Altitude violations on either target are Blockers, including missing `Target: ticket-set` detail (absent exact touchpoints, pointer-only `Design deltas`, or non-self-contained criteria). `Not applicable, because <reason>.` counts as content.
@@ -91,7 +91,7 @@ Only the conductor writes `## Ship-it State` (one comment on `<spec>`). No routi
 
 - **Lookup**: Read the `last` `## Ship-it State` `{url, body}` on `<spec>` via [Comment cache](#comment-cache), reading the whole body.
 - **Contents**: Two tables starting at 0: gate rows `spec-validation`, `ticket-set-validation`, and `final-review` (`Passes`, `Non-approved`), and ticket rows `#<n>` (`Fixed point`, `Handed off` as `yes` or `no`, `Passes`, `Non-approved`).
-- **Writes**: Create via `gh issue comment` (save URL), edit via `gh api -X PATCH "repos/{owner}/{repo}/issues/comments/<id>" -F body=@<file>` (`<id>` ends `url`), delete the temp file, and update [Comment cache](#comment-cache) in place. Update only when:
+- **Writes**: Create via `gh issue comment` (save URL), edit via `gh api -X PATCH "repos/{owner}/{repo}/issues/comments/<id>" -F body=@<file>` (`<id>` ends `url`), and update [Comment cache](#comment-cache) in place. Update only when:
   - **Verdict passes cross-check**: Increment `Passes` by 1, and add 1 to `Non-approved` on `changes-requested` or `questions`. `approved` zeroes both counts for that gate, starting the next cycle at pass 1.
   - **Ticket handed off**: Before `implement` lacking `Fixed point`, record the SHA from `git rev-parse origin/<branch>` (or `git rev-parse origin/<default-branch>` when absent), and set `Handed off` to `yes` on `implement` `done`.
   - **Human gate reset** (cap halt choice 1): Set `Non-approved` to 0 while keeping `Passes` so later passes stay delta-only.

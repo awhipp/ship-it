@@ -23,16 +23,16 @@ Run every check, then report all findings at once and halt:
 
 - **Shell floor**: Run commands in POSIX shells or `pwsh` 7.4 or later on Windows. Windows PowerShell 5.1 is unsupported.
 - **Multi-line text**: Prefer a file-writing tool or a single-quoted PowerShell here-string (`@' ... '@`) over Bash heredocs or double-quoted PowerShell strings, so Markdown backticks stay literal.
-- **Surgical body edits**: Fetch the body (`gh issue view <n> --json body --jq .body`) to a temporary file, edit only the target section, inspect `git --no-pager diff --no-index` (exit code `1` means differences, not failure), then run `gh issue edit <n> --body-file <path>` and delete the file.
+- **Surgical body edits**: Fetch the body (`gh issue view <n> --json body --jq .body`) to a temporary file, edit only the target section, inspect `git --no-pager diff --no-index` (exit code `1` means differences, not failure), then run `gh issue edit <n> --body-file <path>`.
 - **PowerShell quoting**: Quote `"@me"` and `"repos/{owner}/{repo}/..."`, because PowerShell parses them as a splat and a script block.
-- **Explicit-path search**: Give every `rg`, `grep`, or `find` an explicit path. Reserve pathless `grep` for pipeline filters. Unpathed `find` on Windows invokes `find.exe`.
-- **Non-interactive runs**: Pass flags such as `--yes` and set `GIT_TERMINAL_PROMPT=0` (`$env:GIT_TERMINAL_PROMPT = '0'` in `pwsh`). Redirect `< /dev/null` in POSIX shells or pipe `$null | <cmd>` in `pwsh` when a command might read standard input.
-- **No pagers**: Use `git --no-pager` or `--json --jq`. Otherwise set `GIT_PAGER=cat` or `GH_PAGER=cat` (`$env:` form in `pwsh`).
+- **Explicit-path search**: Give every `rg`, `grep`, or `find` an explicit path. Unpathed `find` on Windows invokes `find.exe`.
+- **Non-interactive**: Give each command every argument it needs so it never prompts. A command that waits on input counts as a failed command.
+- **No pagers**: Use `git --no-pager` or `--json --jq`.
 - **Transient write retry**: When a `gh` write fails with a GraphQL, HTTP 5xx, or timeout error, read the target back first (`gh issue view <n> --json title,body,labels,state,comments`, `gh issue list --state open --limit 100 --json number,title`, or `gh pr list --head "<branch>" --state all --json number,state,url`). Retry once only if the mutation is absent, and keep the temporary `--body-file` until then. A subagent returns `failed` on a repeated error.
 
 ## Label set
 
-Apply at most one type label per issue, plus any applicable status and provenance labels. Create each missing label using:
+Apply at most one type label per issue, plus any applicable status and provenance labels. Create each missing label in its own call ([one command per call](writing.md#shell-conventions)) using:
 
 ```shell
 gh label create "<label>" --description "<description>" --color "<color>" --force

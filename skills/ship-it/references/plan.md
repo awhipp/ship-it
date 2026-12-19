@@ -69,7 +69,7 @@ Make a ticket of every question with clear phrasing now, even when blocked. Park
 
 #### Subagent execution
 
-`decide` reads only the ticket body, its `## Answers`, the map body, and the repository at `Base`. Per the [`Fetch` field](isolation.md#tier-1-dispatch-packet), `decide` runs no `git fetch` or remote ref query and reads `Base` strictly from local refs. When `Base` does not resolve locally, `decide` returns `failed` naming `Base` (or `origin/<default-branch>` when `Base` is absent). `decide` closes the ticket with `--comment "<decision and rationale>"` and returns `done` with `Evidence: None`, or posts multi-line findings (`gh issue comment <n> --body-file <file>`), closes, and returns `done` with `Evidence: <comment-url>`. When blocked on the user, `decide` leaves the ticket open and returns `questions`.
+`decide` reads only the ticket body, its `## Answers`, the map body, and the repository at `Base`, per the [`Fetch` field](isolation.md#tier-1-dispatch-packet). `decide` closes the ticket with `--comment "<decision and rationale>"` and returns `done` with `Evidence: None`, or posts multi-line findings (`gh issue comment <n> --body-file <file>`), closes, and returns `done` with `Evidence: <comment-url>`. When blocked on the user, `decide` leaves the ticket open and returns `questions`.
 
 ## Spec
 
