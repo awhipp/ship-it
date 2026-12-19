@@ -43,7 +43,8 @@ Exempt Git workflow records from this prohibition: commit subjects (`(#<ticket>)
 
 ## Shell conventions
 
-- **Payloads**: Write multi-line text to a temporary file, pass `--body-file <path>`, and delete the file once `gh` completes.
+- **One command per call**: Each shell call runs exactly one `git` or `gh` command. Never chain commands with `&&`, `||`, or `;`, pipe into another program, use `$(…)`, assign a variable or environment value, prefix `cd <dir>`, loop, or use a heredoc. Instead, make separate calls, use literal values read from prior output, use `--json --jq` or git flags (`--format`, `-q`) in place of `| head` or `| tail`, and retry as a new call after reading the error. Approval layers judge a whole call, so one network or write command makes every read bundled with it prompt.
+- **Payloads**: Write multi-line text to a temporary file, pass `--body-file <path>`.
 - **`--jq` filters**: Single-quote the whole filter and write jq string literals in double quotes.
 - **Title prefix**: Prefix every issue and pull request title with `[<slug>]`.
 - **Other conventions**: Read [preflight.md](preflight.md#shell-conventions) when a command misbehaves.

@@ -79,9 +79,10 @@ Pass only:
 
 The conductor runs at most one `git fetch` per session, before the first step or dispatch packet reading `origin/<default-branch>` or `origin/<branch>` or before recording any `Fixed point`.
 Once either mode succeeds in a session, no subsequent step runs `git fetch` in that session.
+The fetch runs alone, per the [one-command rule](writing.md#shell-conventions). One standalone `git rev-parse` call on `origin/<default-branch>` (plus `origin/<branch>` in combined mode) then records the SHAs, and the conductor reuses them as `Base`.
 
-- **Default-branch-only mode**: For spec exploration, spec remediation, `decide`, `slice`, and spec validation (`validate` with `Target: spec`), run `git fetch origin <default-branch>` once. When the command fails, retry the command once and halt on a second failure.
-- **Combined mode**: For ticket-set validation (`validate` with `Target: ticket-set`), `prepare-bug`, `implement`, `rework`, `review`, `final-review`, `close-out`, and `Fixed point` recording, run `git fetch origin <default-branch> <branch>` once. When the command fails, retry the command once. When the retry fails and the error reports the remote ref `<branch>` as missing, run `git fetch origin <default-branch>` alone. Any other retry failure, or any failure of that default-branch-only command, halts the run.
+- **Default-branch-only mode**: For spec exploration, spec remediation, `decide`, `slice`, and spec validation (`validate` with `Target: spec`), run `git fetch origin <default-branch>` once. When the command fails, retry the command once as a separate call made after reading the error, and halt on a second failure.
+- **Combined mode**: For ticket-set validation (`validate` with `Target: ticket-set`), `prepare-bug`, `implement`, `rework`, `review`, `final-review`, `close-out`, and `Fixed point` recording, run `git fetch origin <default-branch> <branch>` once. When the command fails, retry the command once as a separate call made after reading the error. When the retry fails and the error reports the remote ref `<branch>` as missing, run `git fetch origin <default-branch>` alone. Any other retry failure, or any failure of that default-branch-only command, halts the run.
 
 ## Delta-audit directive
 
