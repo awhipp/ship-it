@@ -19,7 +19,7 @@ The ticket body, its spec body (`gh issue view <n> --json body --jq .body`), and
 
 #### 1. Branch and settled decisions
 
-1. Run no `git fetch` or remote ref query and read `origin/<default-branch>` and `origin/<branch>` from local refs per the [`Fetch` field](isolation.md#tier-1-dispatch-packet). Check out `<branch>` when `origin/<branch>` resolves. When `origin/<default-branch>` resolves locally, create `<branch>` from `origin/<default-branch>` and push `<branch>` (`git push -u origin <branch>`).
+1. Run no `git fetch` or remote ref query and read `origin/<default-branch>` and `origin/<branch>` from local refs per the [`Fetch` field](isolation.md#tier-1-dispatch-packet). Check out `<branch>` when `origin/<branch>` resolves. When `origin/<branch>` does not resolve locally and `origin/<default-branch>` does, create `<branch>` from `origin/<default-branch>` and push `<branch>` (`git push -u origin <branch>`).
 2. Fetch `## Answers` once via `gh issue view <n> --json comments --jq '[.comments[] | select(.body | startswith("## Answers")) | .body]'`. Fold settled decisions from the latest comment into the ticket body by surgical edit before coding (and the spec body on shared-contract changes).
 
 Only `review` toggles `## Consolidation checklist` boxes after verification; keep every `- [ ]` untouched.
