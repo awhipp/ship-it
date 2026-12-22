@@ -1,11 +1,7 @@
 # Preflight: verify repository setup, only when needed
 
-`ship-it` assumes an installed and authenticated `gh` CLI, a `github.com` remote, writable GitHub Issues, and the required label set.
-Run this checklist only in three situations:
-
-- The user runs `ship-it preflight` or `ship-it init`.
-- A `gh` command or shell command fails during a run.
-- The user runs a version directive from `SKILL.md` § 1, which runs Check 0 only.
+`ship-it` assumes an installed and authenticated `gh` CLI, an `origin` remote on `github.com`, writable GitHub Issues, and the required label set.
+Run this checklist only when routed by `SKILL.md`, running Check 0 alone for version directives.
 
 ## Checklist
 
@@ -13,7 +9,7 @@ Run every check, then report all findings at once and halt:
 
 0. **Skill version**: Read `version.json` in the skill directory for installed `version`, `released` date, and `minGhVersion`. Query the latest upstream release with `gh api repos/awhipp/ship-it/releases/latest --jq '{tag: .tag_name, date: .published_at}'`. On network or API failure, report the local version details instead.
 1. **`gh` version**: Run `gh --version` and require `gh` at or above `minGhVersion` from Check 0 for every flag and JSON field the skill uses. Native sub-issue and blocked-by links require `github.com` or GHES 3.19+.
-2. **GitHub remote**: Run `git remote -v` and confirm a `github.com` remote exists.
+2. **GitHub remote**: Run `git remote -v` and confirm `origin` points to `github.com`. On failure, add a finding stating whether `origin` is missing or does not point to `github.com` and run later checks. Name any other `github.com` remote in that finding.
 3. **Authentication**: Run `gh auth status` and confirm an active login.
 4. **Writable issues**: Run `gh repo view --json hasIssuesEnabled,viewerPermission`. Confirm `hasIssuesEnabled` is `true` and `viewerPermission` is `WRITE`, `MAINTAIN`, or `ADMIN`.
 5. **Labels**: Run `gh label list --search "ship-it:" --limit 100 --json name`. Check truncation per [writing.md](writing.md#bounded-search-truncation), then create only missing labels from [Label set](#label-set) so existing labels keep their colors and descriptions.
