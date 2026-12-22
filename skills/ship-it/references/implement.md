@@ -19,7 +19,7 @@ The ticket body, its spec body (`gh issue view <n> --json body --jq .body`), and
 
 #### 1. Branch and settled decisions
 
-1. Run no `git fetch` or remote ref query and read `origin/<default-branch>` and `origin/<branch>` from local refs per the [`Fetch` field](isolation.md#tier-1-dispatch-packet). Check out `<branch>` when `origin/<branch>` resolves. When `origin/<branch>` does not resolve locally and `origin/<default-branch>` does, create `<branch>` from `origin/<default-branch>` and push `<branch>` (`git push -u origin <branch>`).
+1. Run no `git fetch` or remote ref query and read `origin/<default-branch>` and `origin/<branch>` from local refs per the [`Fetch` field](isolation.md#tier-1-dispatch-packet). Per [shell conventions](writing.md#shell-conventions), check out `<branch>` when `origin/<branch>` resolves. When `origin/<branch>` does not resolve locally and `origin/<default-branch>` does, create and push `<branch>`.
 2. Fetch `## Answers` once via `gh issue view <n> --json comments --jq '[.comments[] | select(.body | startswith("## Answers")) | .body]'`. Fold settled decisions from the latest comment into the ticket body by surgical edit before coding (and the spec body on shared-contract changes).
 
 Only `review` toggles `## Consolidation checklist` boxes after verification; keep every `- [ ]` untouched.
@@ -89,7 +89,7 @@ Never merge the pull request. Both modes read `origin/<default-branch>` and `ori
   4. The repository checklist, under the template's own headings.
   5. The marker `<!-- ship-it-synced: <sha> -->` as the final line, where `<sha>` is the 40-character output of `git rev-parse origin/<branch>` from local refs, the pushed head that `headRefOid` reports.
 - **Repository checklist**: Inspect target-repository guidance documents (instruction files, contributing guides, or pull request templates) for pull request checklist requirements and satisfy them dynamically against `origin/<default-branch>..HEAD` without hardcoding repository-specific metrics.
-- **Publish**: Write the body to a temp file and pass it with `--body-file <file>`. After the pull request is created or edited, return `done` with `Evidence: None`.
+- **Publish**: Pass the body with `--body-file <file>`. Return `done` with `Evidence: None` after creating or editing the pull request.
 
 ### Initial close-out
 
@@ -108,4 +108,4 @@ Edit only the `OPEN` pull request body. Never match tickets from commit messages
 1. Query `gh pr list --head "<branch>" --state open --limit 100 --json number,body,url,headRefOid`, checking truncation per [writing.md](writing.md#bounded-search-truncation). When no `OPEN` pull request exists, return `failed` with `Evidence: None`.
 2. When `stale_pr_body` does not hold, return `failed` with `Evidence: None`.
 3. Regenerate the Summary, Manual QA, closing references, and marker from the current spec, closed tickets, and branch diff. Preserve text outside those sections. When the marker is absent, regenerate the whole body. Never append closed tickets.
-4. Satisfy the repository checklist, write the body to a temp file, and run `gh pr edit <pr> --body-file <file>`.
+4. Satisfy the repository checklist and run `gh pr edit <pr> --body-file <file>`.

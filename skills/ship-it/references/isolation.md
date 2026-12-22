@@ -67,22 +67,23 @@ Pass only:
 - **Branch**: For every role except `decide` and `slice`.
 - **Fetch**: Every role runs no `git fetch` and no remote ref query.
   `decide`, `slice`, `prepare-bug`, and `validate` read `Base` strictly from local refs, returning `failed` naming `Base` (or `origin/<default-branch>` when `Base` is absent) if `Base` does not resolve locally.
+  `prepare-bug` also reads `origin/<branch>` from local refs when present, or falls back to detached `Base`.
   `implement`, `rework`, `review`, `final-review`, and `close-out` read `origin/<default-branch>` and `origin/<branch>` from local refs.
   When `origin/<branch>` does not resolve locally, `rework`, `review`, `final-review`, and `close-out` return `failed` naming `origin/<branch>`.
   `implement` treats an unresolved `origin/<branch>` as an absent branch and creates `<branch>` from `origin/<default-branch>`.
   When `origin/<default-branch>` does not resolve locally, `implement` returns `failed` naming `origin/<default-branch>`.
 - **Fixed point**: Ticket's starting commit from `## Ship-it State`, for `review` only.
 - **Delta audit**: Copy [Delta-audit directive](#delta-audit-directive) verbatim when it applies; omit otherwise.
-- **Return block**: The [Return schema](#return-schema) block, with `Verdict:` set to the role's [verdicts](#return-schema) (never the placeholder) and every other line copied verbatim.
+- **Return block**: The [Return schema](#return-schema) block, with `Verdict:` set to the role's verdicts (never the placeholder) and every other line copied verbatim.
 
 ## Session fetch
 
 The conductor runs at most one `git fetch` per session, before the first step or dispatch packet reading `origin/<default-branch>` or `origin/<branch>` or before recording any `Fixed point`.
 Once either mode succeeds in a session, no subsequent step runs `git fetch` in that session.
-The fetch runs alone, per the [one-command rule](writing.md#shell-conventions). One standalone `git rev-parse` call on `origin/<default-branch>` (plus `origin/<branch>` in combined mode) then records the SHAs, and the conductor reuses them as `Base`.
+The fetch runs alone, per the [one-command rule](writing.md#shell-conventions). Retry a failed fetch once as a separate call after reading the error. One standalone `git rev-parse` call on `origin/<default-branch>` (plus `origin/<branch>` in combined mode) then records the SHAs, and the conductor reuses them as `Base`.
 
-- **Default-branch-only mode**: For spec exploration, spec remediation, `decide`, `slice`, and spec validation (`validate` with `Target: spec`), run `git fetch origin <default-branch>` once. When the command fails, retry the command once as a separate call made after reading the error, and halt on a second failure.
-- **Combined mode**: For ticket-set validation (`validate` with `Target: ticket-set`), `prepare-bug`, `implement`, `rework`, `review`, `final-review`, `close-out`, and `Fixed point` recording, run `git fetch origin <default-branch> <branch>` once. When the command fails, retry the command once as a separate call made after reading the error. When the retry fails and the error reports the remote ref `<branch>` as missing, run `git fetch origin <default-branch>` alone. Any other retry failure, or any failure of that default-branch-only command, halts the run.
+- **Default-branch-only mode**: For spec exploration, spec remediation, `decide`, `slice`, and spec validation (`validate` with `Target: spec`), run `git fetch origin +refs/heads/<default-branch>:refs/remotes/origin/<default-branch>` once. Halt on a second failure.
+- **Combined mode**: For ticket-set validation (`validate` with `Target: ticket-set`), `prepare-bug`, `implement`, `rework`, `review`, `final-review`, `close-out`, and `Fixed point` recording, run `git fetch origin +refs/heads/<default-branch>:refs/remotes/origin/<default-branch> +refs/heads/<branch>:refs/remotes/origin/<branch>` once. When the retry reports remote ref `<branch>` as missing, run the default-branch-only command alone, and halt on any other retry or fallback failure.
 
 ## Delta-audit directive
 
@@ -116,6 +117,6 @@ The conductor reads only this block.
 
 Run actions in the current session, except validation or review may run only as the session's first action.
 When the next routing row is validation or review after another action, halt and print `ship-it <slug>` for a fresh session.
-Apply [Session fetch](#session-fetch) and the `Fetch` field rules from [Tier 1](#tier-1-dispatch-packet) to every role. For `decide`, `slice`, `prepare-bug`, and `validate`, `Base` is the SHA of `origin/<default-branch>` from that session fetch.
+Apply [Session fetch](#session-fetch) and the `Fetch` field rules from [Tier 1](#tier-1-dispatch-packet) to every role.
 
-Apply [Delta-audit directive](#delta-audit-directive) directly on first-action verification when `Passes` >= 1 in `## Ship-it State` or when the directive otherwise applies, and read `review`'s fixed point from `## Ship-it State`.
+Apply [Delta-audit directive](#delta-audit-directive) directly on first-action verification when the directive applies, and read `review`'s fixed point from `## Ship-it State`.
