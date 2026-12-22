@@ -1,6 +1,6 @@
 # Writing and Clarity Standard
 
-Technical prose in `ship-it` must be clear, concise, and scannable. This standard defines three core authoring rules for all documentation and lifecycle artifacts.
+This standard defines three core authoring rules for `ship-it`.
 
 ## Core Rules
 
@@ -47,7 +47,7 @@ Exempt Git workflow records from this prohibition: commit subjects (`(#<ticket>)
 - **Payloads**: Write multi-line text to a temporary file, pass `--body-file <path>`.
 - **`--jq` filters**: Single-quote the whole filter and write jq string literals in double quotes.
 - **Title prefix**: Prefix every issue and pull request title with `[<slug>]`.
-- **Branches**: Use `git checkout --no-track -b <branch> origin/<default-branch>` to create, `git checkout --no-track -B <branch> origin/<branch>` to check out an existing branch, and `git push origin <branch>` for every branch push, avoiding upstream tracking and `.git/config` writes.
+- **Branches**: Use `git checkout --no-track -b <branch> origin/<default-branch>` to create, `git checkout --no-track -B <branch> origin/<branch>` to check out an existing branch, and `git push origin <branch>` for every branch push, avoiding upstream tracking and `.git/config` writes. After every initial or follow-up `git push origin <branch>` that exits `0`, run `git update-ref refs/remotes/origin/<branch> refs/heads/<branch>` as a separate standalone command so `origin/<branch>` stays present and current on `--single-branch` clones. Never run `git update-ref` when `git push origin <branch>` exits non-zero, so `origin/<branch>` never points to an unpushed commit.
 - **Other conventions**: Read [preflight.md](preflight.md#shell-conventions) when a command misbehaves.
 
 ## Bounded search truncation

@@ -74,7 +74,7 @@ Pass only:
   When `origin/<default-branch>` does not resolve locally, `implement` returns `failed` naming `origin/<default-branch>`.
 - **Fixed point**: Ticket's starting commit from `## Ship-it State`, for `review` only.
 - **Delta audit**: Copy [Delta-audit directive](#delta-audit-directive) verbatim when it applies; omit otherwise.
-- **Return block**: The [Return schema](#return-schema) block, with `Verdict:` set to the role's [verdicts](#return-schema) (never the placeholder) and every other line copied verbatim.
+- **Return block**: The [Return schema](#return-schema) block, with `Verdict:` set to the role's verdicts (never the placeholder) and every other line copied verbatim.
 
 ## Session fetch
 
@@ -117,6 +117,6 @@ The conductor reads only this block.
 
 Run actions in the current session, except validation or review may run only as the session's first action.
 When the next routing row is validation or review after another action, halt and print `ship-it <slug>` for a fresh session.
-Apply [Session fetch](#session-fetch) and the `Fetch` field rules from [Tier 1](#tier-1-dispatch-packet) to every role. For `decide`, `slice`, `prepare-bug`, and `validate`, `Base` is the SHA of `origin/<default-branch>` from that session fetch.
+Apply [Session fetch](#session-fetch) and the `Fetch` field rules from [Tier 1](#tier-1-dispatch-packet) to every role.
 
-Apply [Delta-audit directive](#delta-audit-directive) directly on first-action verification when `Passes` >= 1 in `## Ship-it State` or when the directive otherwise applies, and read `review`'s fixed point from `## Ship-it State`.
+Apply [Delta-audit directive](#delta-audit-directive) directly on first-action verification when the directive applies, and read `review`'s fixed point from `## Ship-it State`.
