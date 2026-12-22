@@ -47,6 +47,7 @@ Exempt Git workflow records from this prohibition: commit subjects (`(#<ticket>)
 - **Payloads**: Write multi-line text to a temporary file, pass `--body-file <path>`.
 - **`--jq` filters**: Single-quote the whole filter and write jq string literals in double quotes.
 - **Title prefix**: Prefix every issue and pull request title with `[<slug>]`.
+- **Branches**: Use `git checkout --no-track -b <branch> origin/<default-branch>` to create, `git checkout --no-track -B <branch> origin/<branch>` to check out an existing branch, and `git push origin <branch>` for every branch push, avoiding upstream tracking and `.git/config` writes.
 - **Other conventions**: Read [preflight.md](preflight.md#shell-conventions) when a command misbehaves.
 
 ## Bounded search truncation

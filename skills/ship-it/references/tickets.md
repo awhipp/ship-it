@@ -120,7 +120,7 @@ The conductor runs this inside Row 9 before dispatching `validate` (`Target: tic
 Diagnose an open `ship-it:bug` issue lacking `ship-it:ticket`, define a reproduction seam, and format the issue as a bug ticket.
 File bug issues as `[<slug>] <gist>` with `ship-it:bug`.
 
-1. **Investigate**: Read the bug issue, its parent spec, and its `## Answers`. Per the [`Fetch` field](isolation.md#tier-1-dispatch-packet), read `<branch>` strictly from local refs, check out `<branch>` when `<branch>` resolves locally, or `Base` when `<branch>` does not exist, and locate the defect by targeted search. When an unwritten product fact blocks diagnosis, post the questions on the bug issue and return `questions` without adding `ship-it:ticket`.
+1. **Investigate**: Read the bug issue, its parent spec, and its `## Answers`. Per the [`Fetch` field](isolation.md#tier-1-dispatch-packet), check out `<branch>` when `origin/<branch>` resolves from local refs, or run `git checkout --detach <Base>` otherwise. Locate the defect by targeted search. When an unwritten product fact blocks diagnosis, post the questions on the bug issue and return `questions` without adding `ship-it:ticket`.
 2. **Reproduce**: Find or verify a targeted test or CLI command that fails reliably before any fix. Discard temporary edits afterward.
 3. **Persist**: Write the body with the template below, run `gh issue edit <n> --body-file <file> --parent <spec-id> --add-label "ship-it:ticket"`, and keep `ship-it:bug` as provenance.
 4. **Return**: `done` with `Evidence: None`.
