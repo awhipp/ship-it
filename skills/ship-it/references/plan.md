@@ -1,6 +1,6 @@
 # Plan: intake, map, and spec
 
-Intake starts a feature, a map settles open decisions, and the spec turns them into a high-level design.
+Intake starts a feature, a map settles open decisions, and a spec captures the high-level design.
 
 ## Intake
 
@@ -15,7 +15,7 @@ Run only for a new feature. Hold the confirmed `Request` in context until first 
 
 ## The map
 
-The map is an issue titled `[<slug>] Map: <destination gist>` with the `ship-it:map` label. Keep `## Notes` and `## Decisions so far` to single-sentence bullets (a summary and issue link per closed decision ticket):
+The map is an issue titled `[<slug>] Map: <destination gist>` with `ship-it:map`. Keep `## Notes` and `## Decisions so far` to single-sentence bullets (a summary and issue link per closed decision ticket):
 
 ```markdown
 ## Source
@@ -40,7 +40,7 @@ The map is an issue titled `[<slug>] Map: <destination gist>` with the `ship-it:
 <Ruled-out work, with a brief rationale.>
 ```
 
-Each decision ticket is a child issue titled `[<slug>] <Type>: <question gist>` with its type label and a one-sentence `## Question` body, linked per [Relationships](tickets.md#relationships) with the map as parent.
+Each decision ticket is a child issue titled `[<slug>] <Type>: <question gist>` carrying its type label, a one-sentence `## Question` body, and a [parent link](tickets.md#relationships) to the map.
 
 ## Ticket types
 
@@ -73,11 +73,11 @@ Make a ticket of every question with clear phrasing now, even when blocked. Park
 
 ## Spec
 
-Publish settled decisions as a high-level design for every ticket and review. This is synthesis, so ask the user about any unsettled point.
+Publish settled decisions as a high-level design for tickets and reviews, asking the user about any unsettled point.
 
 ### Spec process
 
-1. **Gather context**: With a map, read its body and copy `Request`, `Branch`, and every `## Out of scope` entry. Otherwise use the confirmed `Request` from intake. When an issue sourced the request, read its body (or its `## Original request` comment after in-place adoption) for original wording. The confirmed `Request` governs where they differ.
+1. **Gather context**: With a map, copy `Request`, `Branch`, and every `## Out of scope` entry from its body. Otherwise use `Request` from intake. On source-issue specs, read the issue body (or `## Original request` after adoption) for original wording, with `Request` governing differences.
 2. **Explore**: Follow the default-branch-only mode of [Session fetch](isolation.md#session-fetch), then inspect `origin/<default-branch>` with read-only git commands on explicit paths, leaving local branches untouched. Warn when local `HEAD` diverges. Identify affected modules, contracts, and invariants via search and ADRs.
 3. **Define test seams**: Prefer high-level seams in existing runners, or direct checks per the [ad-hoc test harness prohibition](writing.md#ad-hoc-test-harness-prohibition). Confirm them with the user before drafting.
 4. **Draft** with the [template](#spec-template) and [writing.md](writing.md). Warn (advisory) when the draft spans unrelated subsystems with no shared runtime contract. Obtain explicit user approval before creating the issue.
@@ -143,7 +143,7 @@ When validation applies `ship-it:changes-requested`, edit the spec body directly
 
 ## Source-issue adoption
 
-Publish a map or spec from `ship-it #<n>` by adopting `#<n>` in place, with the caller's title, type label, and optional Notes bullet:
+Adopt `ship-it #<n>` in place as a map or spec with the caller's title, type label, and optional Notes bullet:
 
 1. Post a comment of `## Original request` plus the current body (`gh issue view <n> --json body --jq .body`) when the body is non-empty.
 2. Run `gh issue edit <n> --title "<title>" --add-label "<type-label>" --body-file <file>`, including the Notes bullet when configured.

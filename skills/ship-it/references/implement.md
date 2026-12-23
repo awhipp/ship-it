@@ -12,8 +12,7 @@ Run by the conductor only on Row 11. Evaluate open blockers per [tickets.md](tic
 
 ## Implement
 
-Build exactly what one ticket describes.
-The ticket body, its spec body (`gh issue view <n> --json body --jq .body`), and settled `## Answers` are the only requirements.
+Build exactly what one ticket describes from the ticket body, spec body (`gh issue view <n> --json body --jq .body`), and settled `## Answers`.
 
 ### Process
 
@@ -65,7 +64,7 @@ When any conflict with active code or leave a decision unwritten:
 Resolve every Blocker in the latest review of a `ship-it:changes-requested` ticket per [Implement](#implement), except:
 
 1. Check out `<branch>`; read the latest `## Review:` report and any later `## Answers`, folding settled decisions as in Implement step 1.
-2. Fix every Blocker and sweep every unchecked checklist item, adding a test or direct check for each. A Blocker is also a trigger for [Ask instead of guessing](#4-ask-instead-of-guessing).
+2. Fix every Blocker (or [ask instead of guessing](#4-ask-instead-of-guessing)) and sweep every unchecked checklist item, adding a test or direct check for each.
 3. Commit and push as in Implement, then post `## Rework`:
 
 ```markdown
@@ -88,7 +87,7 @@ Never merge the pull request. Both modes read `origin/<default-branch>` and `ori
   3. Closing references: `Closes #<spec>` always. Add `Closes #<source>` only when `## Source` names an issue distinct from the spec. Add `Closes #<map>` only when `## Source` names a map whose state is `OPEN`. Add no other `Closes` line.
   4. The repository checklist, under the template's own headings.
   5. The marker `<!-- ship-it-synced: <sha> -->` as the final line, where `<sha>` is the 40-character output of `git rev-parse origin/<branch>` from local refs, the pushed head that `headRefOid` reports.
-- **Repository checklist**: Inspect target-repository guidance documents (instruction files, contributing guides, or pull request templates) for pull request checklist requirements and satisfy them dynamically against `origin/<default-branch>..HEAD` without hardcoding repository-specific metrics.
+- **Repository checklist**: Inspect repository guidance (instruction files, contributing guides, or pull request templates) for pull request checklist items and satisfy them against `origin/<default-branch>..HEAD` without hardcoding repository metrics.
 - **Publish**: Pass the body with `--body-file <file>`. Return `done` with `Evidence: None` after creating or editing the pull request.
 
 ### Initial close-out
