@@ -12,7 +12,7 @@ Run by the conductor only on Row 11. Evaluate open blockers per [tickets.md](tic
 
 ## Implement
 
-Build exactly what one ticket describes from the ticket body, spec body (`gh issue view <n> --json body --jq .body`), and settled `## Answers`.
+Build exactly what one ticket describes from only the ticket body, spec body (`gh issue view <n> --json body --jq .body`), and settled `## Answers`.
 
 ### Process
 

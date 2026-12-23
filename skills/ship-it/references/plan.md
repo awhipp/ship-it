@@ -73,7 +73,7 @@ Make a ticket of every question with clear phrasing now, even when blocked. Park
 
 ## Spec
 
-Publish settled decisions as a high-level design for tickets and reviews, asking the user about any unsettled point.
+Publish settled decisions as a high-level design for every ticket and review, asking the user about any unsettled point.
 
 ### Spec process
 
