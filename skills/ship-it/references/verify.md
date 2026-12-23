@@ -103,7 +103,7 @@ Only the conductor writes `## Ship-it State` (one comment on `<spec>`). No routi
 Pass 1 is a full audit unless `final-review` runs with an `OPEN` branch pull request. That run and pass 2+ carry the delta-audit directive.
 Rows 5–7, 9, 11 (Steps 3–4), and 12 check `Non-approved` first. When `Non-approved` reaches 2, run `#cap-halt` (both `changes-requested` and `questions` count).
 
-Before verification dispatch, read `Passes` and pass the [delta audit](isolation.md#delta-audit-directive) and fixed point per [Tier 1](isolation.md#tier-1-dispatch-packet) or [Tier 2](isolation.md#tier-2). Omit both on non-verification roles.
+Before verification dispatch, read `Passes` and pass the [delta audit](isolation.md#delta-audit-directive) and fixed point per [Tier 1](isolation.md#tier-1-dispatch-packet) or [Tier 2](isolation.md#tier-2), omitting both on other roles.
 
 ### Cap halt
 

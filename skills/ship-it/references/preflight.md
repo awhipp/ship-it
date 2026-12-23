@@ -1,6 +1,6 @@
 # Preflight: verify repository setup, only when needed
 
-`ship-it` assumes an installed and authenticated `gh` CLI, an `origin` remote on `github.com`, writable GitHub Issues, and the required label set.
+`ship-it` requires an authenticated `gh` CLI, an `origin` remote on `github.com`, writable GitHub Issues, and the required labels.
 Run this checklist only when routed by `SKILL.md`, running Check 0 alone for version directives.
 
 ## Checklist
@@ -9,11 +9,11 @@ Run every check, then report all findings at once and halt:
 
 0. **Skill version**: Read `version.json` in the skill directory for installed `version`, `released` date, and `minGhVersion`. Query the latest upstream release with `gh api repos/awhipp/ship-it/releases/latest --jq '{tag: .tag_name, date: .published_at}'`. On network or API failure, report the local version details instead.
 1. **`gh` version**: Run `gh --version` and require `gh` at or above `minGhVersion` from Check 0 for every flag and JSON field the skill uses. Native sub-issue and blocked-by links require `github.com` or GHES 3.19+.
-2. **GitHub remote**: Run `git remote -v` and confirm `origin` points to `github.com`. On failure, add a finding stating whether `origin` is missing or does not point to `github.com` and run later checks. Name any other `github.com` remote in that finding.
+2. **GitHub remote**: Run `git remote -v` and confirm `origin` points to `github.com`. On failure, report whether `origin` is missing or points outside `github.com` (naming any other `github.com` remote) and continue.
 3. **Authentication**: Run `gh auth status` and confirm an active login.
 4. **Writable issues**: Run `gh repo view --json hasIssuesEnabled,viewerPermission`. Confirm `hasIssuesEnabled` is `true` and `viewerPermission` is `WRITE`, `MAINTAIN`, or `ADMIN`.
 5. **Labels**: Run `gh label list --search "ship-it:" --limit 100 --json name`. Check truncation per [writing.md](writing.md#bounded-search-truncation), then create only missing labels from [Label set](#label-set) so existing labels keep their colors and descriptions.
-6. **PowerShell session**: Read `$PSVersionTable` in the current shell only without spawning another shell. Report nothing when `$PSVersionTable` is undefined. When `PSEdition` is not `Core` or `PSVersion` is below 7.4, add an advisory finding that names the migration to `pwsh` 7.4 or later.
+6. **PowerShell session**: Read `$PSVersionTable` in the current shell only without spawning another shell. Report nothing when `$PSVersionTable` is undefined. When `PSEdition` is not `Core` or `PSVersion` is below 7.4, add an advisory finding naming migration to `pwsh` 7.4 or later.
 
 ## Shell conventions
 

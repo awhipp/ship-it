@@ -1,7 +1,6 @@
 # Isolation: who runs each action
 
-Isolation keeps authoring bias out of verification and keeps the conductor's context small.
-The conductor orchestrates without absorbing raw diffs, transcripts, or implementation rationale.
+Isolation keeps authoring bias out of verification while keeping the conductor's context free of raw diffs, transcripts, or implementation rationale.
 
 ## Pick the tier
 
@@ -33,10 +32,10 @@ Both tiers keep GitHub issues, comments, labels, and branch commits as the sole 
 A packet holds only:
 
 - The artifact under work and its parent (table below).
-- The Decision Register: the spec's `## Decision Register`, or the map's `## Decisions so far` for `decide`.
-- Settled answers: `## Answers` on the target issue, and `## Auto-resolved Decisions` on the spec.
+- The spec's `## Decision Register`, or the map's `## Decisions so far` for `decide`.
+- `## Answers` on the target issue, and `## Auto-resolved Decisions` on the spec.
 - The repository at the named ref.
-- When triggered by [Delta-audit directive](#delta-audit-directive), the directive and prior reports.
+- The [Delta-audit directive](#delta-audit-directive) and prior reports when triggered.
 
 A packet never holds conversation history, conductor summaries of intent, prior-phase prose beyond named artifacts, or `## Ship-it State`.
 A role reads nothing outside its packet.
@@ -78,12 +77,15 @@ Pass only:
 
 ## Session fetch
 
-The conductor runs at most one `git fetch` per session, before the first step or dispatch packet reading `origin/<default-branch>` or `origin/<branch>` or before recording any `Fixed point`.
-Once either mode succeeds in a session, no subsequent step runs `git fetch` in that session.
-The fetch runs alone, per the [one-command rule](writing.md#shell-conventions). Retry a failed fetch once as a separate call after reading the error. One standalone `git rev-parse` call on `origin/<default-branch>` (plus `origin/<branch>` in combined mode) then records the SHAs, and the conductor reuses them as `Base`.
+Before any step, dispatch packet, or `Fixed point` recording reads `origin/<default-branch>` or `origin/<branch>`, advance session fetch coverage monotonically across `none`, `default-branch fetched`, and `default-branch and branch resolved`.
+Skip fetching and reuse `Base` once coverage meets or exceeds the mode's target.
+A successful fetch advances coverage to that target.
+Run each `git fetch` alone per [writing.md](writing.md#shell-conventions), retrying at most once after reading the error.
+Then run one standalone `git rev-parse` call to record fetched SHAs, keeping `Base` pinned to the initial `origin/<default-branch>` SHA.
 
-- **Default-branch-only mode**: For spec exploration, spec remediation, `decide`, `slice`, and spec validation (`validate` with `Target: spec`), run `git fetch origin +refs/heads/<default-branch>:refs/remotes/origin/<default-branch>` once. Halt on a second failure.
-- **Combined mode**: For ticket-set validation (`validate` with `Target: ticket-set`), `prepare-bug`, `implement`, `rework`, `review`, `final-review`, `close-out`, and `Fixed point` recording, run `git fetch origin +refs/heads/<default-branch>:refs/remotes/origin/<default-branch> +refs/heads/<branch>:refs/remotes/origin/<branch>` once. When the retry reports remote ref `<branch>` as missing, run the default-branch-only command alone, and halt on any other retry or fallback failure.
+- **Default-branch-only mode** (spec exploration, spec remediation, `decide`, `slice`, and `validate` with `Target: spec`): Target `default-branch fetched`. At `none`, run `git fetch origin +refs/heads/<default-branch>:refs/remotes/origin/<default-branch>`, halting on a second failure.
+- **Combined mode** (`validate` with `Target: ticket-set`, `prepare-bug`, `implement`, `rework`, `review`, `final-review`, `close-out`, and `Fixed point` recording): Target `default-branch and branch resolved`. At `none`, run `git fetch origin +refs/heads/<default-branch>:refs/remotes/origin/<default-branch> +refs/heads/<branch>:refs/remotes/origin/<branch>`. At `default-branch fetched`, run `git fetch origin +refs/heads/<branch>:refs/remotes/origin/<branch>` alone without re-fetching `<default-branch>`.
+- **Missing remote `<branch>`**: When a combined-mode or follow-up `<branch>` fetch fails because remote `<branch>` is missing (including after one retry), record `<branch>` as absent and advance coverage to `default-branch and branch resolved`. Run the default-branch-only command alone only when coverage was `none`. Halt on any other second failure or fallback failure.
 
 ## Delta-audit directive
 

@@ -1,7 +1,6 @@
 # Tickets: split a spec into session-sized slices
 
-Break a validated spec into vertical tracer-bullet tickets that serve as the low-level design.
-Each ticket gives its slice exact touchpoints and design deltas, and every feature produces at least one.
+Break a validated spec into vertical tracer-bullet tickets holding the low-level design, exact touchpoints, and design deltas, producing at least one ticket per feature.
 
 ## Process
 
@@ -28,7 +27,7 @@ When a slice covers an enumerable source set, enumerate every member from the sp
 Publish blockers first so dependants can cite their numbers.
 Create each issue with `gh issue create --title "[<slug>] Ticket: <gist>" --body-file <file> --label "ship-it:ticket"`, linking per [Relationships](#relationships).
 
-When defaults were auto-resolved, post one comment on `<spec>` with this format:
+When defaults were auto-resolved, post one comment on `<spec>`:
 
 ```markdown
 ## Auto-resolved Decisions
@@ -117,8 +116,7 @@ The conductor runs this inside Row 9 before dispatching `validate` (`Target: tic
 
 ## Bug preparation
 
-Diagnose an open `ship-it:bug` issue lacking `ship-it:ticket`, define a reproduction seam, and format the issue as a bug ticket.
-File bug issues as `[<slug>] <gist>` with `ship-it:bug`.
+Diagnose an open `ship-it:bug` issue lacking `ship-it:ticket` (filed as `[<slug>] <gist>` with `ship-it:bug`), define a reproduction seam, and format the issue as a bug ticket.
 
 1. **Investigate**: Read the bug issue, its parent spec, and its `## Answers`. Per the [`Fetch` field](isolation.md#tier-1-dispatch-packet), check out `<branch>` when `origin/<branch>` resolves from local refs, or run `git checkout --detach <Base>` otherwise. Locate the defect by targeted search. When an unwritten product fact blocks diagnosis, post the questions on the bug issue and return `questions` without adding `ship-it:ticket`.
 2. **Reproduce**: Find or verify a targeted test or CLI command that fails reliably before any fix. Discard temporary edits afterward.
